@@ -82,10 +82,10 @@ feature or area, each with its source, tests and docs. Nothing needs to pass bet
 run no checks, and don't push or set bookmarks.
 
 1. List the changed files with `jj diff -r @ --name-only`.
-2. For each group but the last, run `jj split -m "<Area>: <summary>" <path>...`. Always pass paths,
-   so the split doesn't open an editor; a directory matches everything under it. The rest stays in
-   the new `@`.
-3. Describe what remains: `jj describe -m "<summary>"`.
+2. For each group but the last, run `jj split -m "<type>(<scope>): <summary>" <path>...`. Always
+   pass paths, so the split doesn't open an editor; a directory matches everything under it. The
+   rest stays in the new `@`.
+3. Describe what remains: `jj describe -m "<type>(<scope>): <summary>"`.
 4. Show the stack: `jj log -r 'trunk()::@'`. Every changed file lands in exactly one commit.
 
 ## Publish through bookmarks

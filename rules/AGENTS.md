@@ -27,6 +27,9 @@ every later call. Keep it lean, without cutting the work short.
   Git when a jj command fails.
 - Load the `version-control` skill before starting a task workspace, rewriting history, landing,
   pushing or cleaning up.
+- Write commit messages as [Conventional Commits](https://www.conventionalcommits.org): a subject
+  under 72 characters such as `fix(mcp): read the key file on Linux`, and a body of a few lines
+  only when the why isn't obvious. Follow a repository's own convention where it has one.
 - Commits and pull requests carry no AI attribution: no `Co-authored-by` trailer for an agent and
   no "Generated with" line.
 - Don't push or deploy without explicit approval, and leave other sessions' work alone.
