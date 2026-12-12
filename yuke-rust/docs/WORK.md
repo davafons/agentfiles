@@ -107,7 +107,7 @@ The plugin never posts reviews, comments, merges, or other GitHub writes. It sup
 ## Checks
 
 ```sh
-python3 ~/dotfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
+python3 ~/workspace/agentfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
 ```
 
 `tests/test_project_work_store.py` uses disposable databases. It covers progress receipts and replays, stale and foreign changes, linked jj and Git checkouts, nested repositories, version conflicts, atomic claims, one task per session, notes-only edits, messages that keep notes, GitHub links, paging, and legacy duplicate assignments.

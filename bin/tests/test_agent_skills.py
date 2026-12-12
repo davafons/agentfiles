@@ -65,7 +65,7 @@ class AgentSkills(unittest.TestCase):
         self.assertIn("refusing to replace unmanaged", result.stderr)
         self.assertEqual(skill.read_text(), "user-owned skill")
 
-    def test_link_removes_only_dangling_links_into_dotfiles(self):
+    def test_link_removes_only_dangling_links_into_agentfiles(self):
         owned = self.home / ".claude/skills/removed-skill"
         owned.parent.mkdir(parents=True)
         owned.symlink_to(ROOT / "agents/.agents/davstack/skills/removed-skill")

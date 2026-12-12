@@ -4,7 +4,7 @@ The `bin` Stow package installs `~/bin/karakeep-mcp` on the Mac and Tower.
 The launcher runs `@karakeep/mcp@0.34.0` through `npx` and connects to
 `https://board.davafons.cc`. Install Node.js and npm on each machine first.
 
-From the dotfiles checkout, install the launcher:
+From the agentfiles checkout, install the launcher:
 
 ```sh
 make install PROFILE=mb PACKAGES=bin

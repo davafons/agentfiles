@@ -1,6 +1,6 @@
 # pstack in Claude Code
 
-pstack skills use Cursor names. In Claude Code, read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means `~/dotfiles/agents/.agents/davstack`, David's editable copy of pstack (davstack), where `poteto-mode` is `dav-mode` and `poteto-agent` is `dav-agent`. Its skills are linked into `~/.claude/skills`, so commands have no `pstack:` prefix. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
+pstack skills use Cursor names. In Claude Code, read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means `~/workspace/agentfiles/agents/.agents/davstack`, David's editable copy of pstack (davstack), where `poteto-mode` is `dav-mode` and `poteto-agent` is `dav-agent`. Its skills are linked into `~/.claude/skills`, so commands have no `pstack:` prefix. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
 
 ## Tools
 

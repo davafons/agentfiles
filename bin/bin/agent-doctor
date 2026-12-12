@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Check that the agent harnesses still match these dotfiles.
+"""Check that the agent harnesses still match agentfiles.
 
 Failures (exit 1):
 - a dangling symlink in a folder an agent harness reads skills, agents or commands from;
 - ~/.mcporter/mcporter.json is not the agents package's copy, or has a secret written into it;
 - a server from the mcporter manifest is also defined in Codex or in Claude Code's user scope;
-- a setting in codex/.codex/dotfiles.toml differs from ~/.codex/config.toml;
-- with ~/.config/yuke-rust present: a yuke-rust profile file that is not a link to dotfiles,
+- a setting in codex/.codex/agentfiles.toml differs from ~/.codex/config.toml;
+- with ~/.config/yuke-rust present: a yuke-rust profile file that is not a link to agentfiles,
   a dangling link in that profile, or a secret in the yuke-rust package (an auth.json, or a literal
   credential value in its JSON files).
 
 Warnings: ~/.hermes/config.yaml differs from hermes/.hermes/config.yaml. Hermes rewrites its own
-config and ~/.hermes syncs from Tower, so the dotfiles copy is a reference, not an install.
+config and ~/.hermes syncs from Tower, so the agentfiles copy is a reference, not an install.
 """
 
 import argparse
@@ -60,7 +60,7 @@ def differences(want, have, prefix=""):
         if isinstance(value, dict) and isinstance(have.get(key), dict):
             yield from differences(value, have[key], f"{path}.")
         elif have.get(key) != value:
-            yield f"codex {path} is {have.get(key)!r}, dotfiles.toml says {value!r}"
+            yield f"codex {path} is {have.get(key)!r}, agentfiles.toml says {value!r}"
 
 
 def json_secrets(value, where):
@@ -76,8 +76,8 @@ def json_secrets(value, where):
             yield from json_secrets(item, where)
 
 
-def yuke_problems(home, dotfiles):
-    package, profile = dotfiles / "yuke-rust", home / ".config/yuke-rust"
+def yuke_problems(home, root):
+    package, profile = root / "yuke-rust", home / ".config/yuke-rust"
     source = package / ".config/yuke-rust"
     if not source.is_dir() or not profile.is_dir():
         return
@@ -89,7 +89,7 @@ def yuke_problems(home, dotfiles):
         if not (target.is_symlink() and target.resolve() == path.resolve()):
             unlinked.append(target)
     if unlinked:
-        yield f"yuke-rust: {len(unlinked)} profile files are not links to dotfiles, first {unlinked[0]} (run make install)"
+        yield f"yuke-rust: {len(unlinked)} profile files are not links to agentfiles, first {unlinked[0]} (run make install)"
     for path in sorted(profile.rglob("*")):
         if path.is_symlink() and not path.exists():
             yield f"dangling link: {path} -> {path.readlink()}"
@@ -105,11 +105,11 @@ def yuke_problems(home, dotfiles):
                 pass
 
 
-def check(home, dotfiles):
+def check(home, root):
     failures, warnings = list(dangling_links(home)), []
-    failures += yuke_problems(home, dotfiles)
+    failures += yuke_problems(home, root)
 
-    manifest = dotfiles / "agents/.mcporter/mcporter.json"
+    manifest = root / "agents/.mcporter/mcporter.json"
     live = home / ".mcporter/mcporter.json"
     servers = json.loads(manifest.read_text())["mcpServers"]
     if not (live.is_symlink() and live.resolve() == manifest.resolve()):
@@ -126,11 +126,11 @@ def check(home, dotfiles):
         if name in claude_servers:
             failures.append(f"MCP server {name} is in mcporter and also in Claude Code: claude mcp remove {name} -s user")
 
-    owned = dotfiles / "codex/.codex/dotfiles.toml"
+    owned = root / "codex/.codex/agentfiles.toml"
     if codex.is_file():
         failures += differences(tomllib.loads(owned.read_text()), codex_config)
 
-    hermes, reference = home / ".hermes/config.yaml", dotfiles / "hermes/.hermes/config.yaml"
+    hermes, reference = home / ".hermes/config.yaml", root / "hermes/.hermes/config.yaml"
     if hermes.is_file() and hermes.read_bytes() != reference.read_bytes():
         warnings.append(f"{hermes} differs from {reference}; copy it over to keep the reference current")
 
@@ -140,15 +140,15 @@ def check(home, dotfiles):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--home", type=Path, default=Path.home())
-    parser.add_argument("--dotfiles", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()
-    failures, warnings = check(args.home, args.dotfiles)
+    failures, warnings = check(args.home, args.root)
     for line in warnings:
         print(f"agent-doctor: warning: {line}", file=sys.stderr)
     for line in failures:
         print(f"agent-doctor: {line}", file=sys.stderr)
     if not failures:
-        print("agent-doctor: agent harnesses match the dotfiles")
+        print("agent-doctor: agent harnesses match agentfiles")
     return 1 if failures else 0
 
 

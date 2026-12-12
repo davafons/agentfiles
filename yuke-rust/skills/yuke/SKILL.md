@@ -8,7 +8,7 @@ description: Customize the installed Yuke coding agent through its profile, plug
 Run `yuke --version` before choosing declarations.
 The personal default is Rust Yuke with `YUKE_APPNAME=yuke-rust`.
 Its profile is `$XDG_CONFIG_HOME/yuke-rust`, normally `~/.config/yuke-rust`.
-Its canonical source is `~/dotfiles/yuke-rust/.config/yuke-rust`.
+Its canonical source is `~/workspace/agentfiles/yuke-rust/.config/yuke-rust`.
 Its public SDK is `~/.local/lib/yuke-rust`.
 Its native source is `~/workspace/yuke`.
 
@@ -21,15 +21,15 @@ Register UI operations in `apply` after checking `ctx.get("tui")`.
 A headless host has no TUI.
 Keep plugin resources bound to their context, widget, dialog, or session signal.
 
-Edit the canonical dotfiles profile, then run:
+Edit the canonical agentfiles profile, then run:
 
 ```sh
-python3 ~/dotfiles/yuke-rust/tests/typecheck.py --source ~/workspace/yuke
-python3 ~/dotfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
+python3 ~/workspace/agentfiles/yuke-rust/tests/typecheck.py --source ~/workspace/yuke
+python3 ~/workspace/agentfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
 ```
 
 The installed profile links to the canonical files through Stow, so edits apply after `/reload`.
-Run `make install PROFILE=mb` from `~/dotfiles` after adding or removing a profile file.
+Run `make install PROFILE=mb` from `~/workspace/agentfiles` after adding or removing a profile file.
 That also runs `scripts/setup-state.py`, which only creates missing state and never replaces it.
 `providers.json` is tracked and holds no credentials. Keep `auth.json` and `monid.key` private.
 Never print their values.

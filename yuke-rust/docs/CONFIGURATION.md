@@ -1,6 +1,6 @@
 # Configure Yuke plugin features
 
-The profile is `~/.config/yuke-rust`, stowed from `~/dotfiles/yuke-rust/.config/yuke-rust`. Its `config.json` lists every plugin. Plugin data is in `~/.local/share/yuke-rust/plugins/<name>`.
+The profile is `~/.config/yuke-rust`, stowed from `~/workspace/agentfiles/yuke-rust/.config/yuke-rust`. Its `config.json` lists every plugin. Plugin data is in `~/.local/share/yuke-rust/plugins/<name>`.
 
 ## Plugin options
 
@@ -172,7 +172,7 @@ Remove an entry from the `plugins` list in `config.json` to stop loading that pl
 Run all profile checks:
 
 ```sh
-python3 ~/dotfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
+python3 ~/workspace/agentfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
 ```
 
 `tests/terminal.py` drives a private profile in a detached terminal. It sets the startup model, completes paths and a quoted `/cd` directory, runs `/panel`, `/clear`, `/reload`, `/context`, and `/usage`, and switches workspace with `/cd`. It asserts zero model requests.

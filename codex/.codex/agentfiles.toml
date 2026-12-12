@@ -1,4 +1,4 @@
-# The Codex settings these dotfiles own. Codex writes ~/.codex/config.toml itself (trusted projects,
+# The Codex settings agentfiles owns. Codex writes ~/.codex/config.toml itself (trusted projects,
 # app versions, UI state), so that file stays out of the repository. `make doctor` (agent-doctor)
 # reports where it differs from the values here; apply a difference with `codex mcp add` or by
 # editing config.toml.

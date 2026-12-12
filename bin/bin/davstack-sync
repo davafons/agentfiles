@@ -26,8 +26,8 @@ REPO = "cursor/plugins"
 DAVSTACK = Path(__file__).resolve().parents[2] / "agents/.agents/davstack"
 PIN = DAVSTACK / "UPSTREAM"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "davstack"
-ADAPTER = "~/dotfiles/agents/.agents/davstack/docs/harness/claude-code.md"
-DOCS = "~/dotfiles/agents/.agents/davstack/docs/"
+ADAPTER = "~/workspace/agentfiles/agents/.agents/davstack/docs/harness/claude-code.md"
+DOCS = "~/workspace/agentfiles/agents/.agents/davstack/docs/"
 # Upstream paths copied into davstack, by davstack path.
 SOURCES = {
     "skills": "harness/pstack/claude-code/skills",

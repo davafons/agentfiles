@@ -8,7 +8,7 @@ color: yellow
 
 # Poteto mode
 
-In Claude Code, read [the Claude Code adapter](~/dotfiles/agents/.agents/davstack/docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+In Claude Code, read [the Claude Code adapter](~/workspace/agentfiles/agents/.agents/davstack/docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `dav-agent` prompt.
 

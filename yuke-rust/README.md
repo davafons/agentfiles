@@ -16,9 +16,9 @@ make install PROFILE=mb
 That stows this package and runs `scripts/setup-state.py`.
 The state step creates only what is missing and never replaces existing files.
 
-## What dotfiles owns and what stays live
+## What agentfiles owns and what stays live
 
-Linked from dotfiles (settings you edit):
+Linked from agentfiles (settings you edit):
 
 | Path | Contents |
 | --- | --- |
@@ -27,7 +27,7 @@ Linked from dotfiles (settings you edit):
 | `plugins/*`, `helpers/*`, `*.ts` | Plugin and helper sources |
 | `plugins/personal/prompt.json` | Personal system prompt |
 
-Yuke writes `config.json` and `plugins.lock` through the link when the plugin manager changes them, so the target in dotfiles stays current.
+Yuke writes `config.json` and `plugins.lock` through the link when the plugin manager changes them, so the target in agentfiles stays current.
 
 Live only (state or secrets, never in the repository):
 
@@ -86,7 +86,7 @@ After linking a profile with a changed `plugins.lock`, run `yuke plugin sync --l
 ## Verify
 
 ```sh
-python3 ~/dotfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
+python3 ~/workspace/agentfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
 ```
 
 Add `--native` to also run the native workspace checks.
@@ -99,7 +99,7 @@ The terminal check makes no model requests and uses no real credentials.
 ```sh
 cd ~/workspace/yuke
 mise exec -- python3 tools/package.py --nightly
-python3 ~/dotfiles/yuke-rust/scripts/install.py --source "$PWD" --archive target/packages/yuke-aarch64-macos.tar.gz --activate
+python3 ~/workspace/agentfiles/yuke-rust/scripts/install.py --source "$PWD" --archive target/packages/yuke-aarch64-macos.tar.gz --activate
 ```
 
 The installer verifies the candidate, saves a versioned release in `~/.local/lib/yuke-rust-releases`, then moves the public link.

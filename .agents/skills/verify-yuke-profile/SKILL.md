@@ -1,6 +1,6 @@
 ---
 name: verify-yuke-profile
-description: "Drive the dotfiles yuke-rust profile in isolated terminals. Use after changing profile plugins, composer input, model controls, status rendering, or reload behavior."
+description: "Drive the agentfiles yuke-rust profile in isolated terminals. Use after changing profile plugins, composer input, model controls, status rendering, or reload behavior."
 ---
 
 # Verify Yuke profile
@@ -11,7 +11,7 @@ touches the user's live profile, sessions, or credentials.
 
 ## Launch
 
-From the dotfiles root, create evidence and select the binary:
+From the agentfiles root, create evidence and select the binary:
 
 ```sh
 set -eu

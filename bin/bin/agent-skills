@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Keep provider-owned skills outside the dotfiles tree. Facade skills remain
-# versioned under dotfiles/agents; HEY, Fizzy, and WariWari own their manuals.
+# Keep provider-owned skills outside this repository. Facade skills stay
+# versioned under agents/; HEY, Fizzy, and WariWari own their manuals.
 set -euo pipefail
 
 command_name="${1:-status}"
 providers=(hey fizzy wariwari)
 script_path="$(realpath "${BASH_SOURCE[0]}")"
-dotfiles_root="$(cd "$(dirname "$script_path")/../.." && pwd)"
-davstack_root="${dotfiles_root}/agents/.agents/davstack"
+repo_root="$(cd "$(dirname "$script_path")/../.." && pwd)"
+davstack_root="${repo_root}/agents/.agents/davstack"
 # davstack-sync owns the set, so every skill folder is linked.
 davstack_skills=()
 for skill_dir in "${davstack_root}"/skills/*/; do davstack_skills+=("$(basename "$skill_dir")"); done
@@ -39,22 +39,12 @@ skill_source() {
     *" $name "*) group=davstack ;;
     *) group=personal ;;
   esac
-  printf '%s/agents/.agents/%s/skills/%s\n' "$dotfiles_root" "$group" "$name"
-}
-
-migrate_owned_link() {
-  local source="$1" destination="$2" legacy="$3"
-  if [[ -L "$destination" && "$(readlink "$destination")" == "$legacy" ]]; then
-    rm -- "$destination"
-    ln -s "$source" "$destination"
-    echo "agent-skills: migrated $destination"
-  fi
+  printf '%s/agents/.agents/%s/skills/%s\n' "$repo_root" "$group" "$name"
 }
 
 link_skill() {
-  local skill="$1" source destination item relative expected legacy
+  local skill="$1" source destination item relative expected
   source="$(skill_source "$skill")"
-  legacy="${dotfiles_root}/agents/.agents/skills/${skill}"
   destination="${2:-${skill_root}/${skill}}"
 
   [[ -f "${source}/SKILL.md" ]] || {
@@ -62,7 +52,6 @@ link_skill() {
     return 1
   }
   mkdir -p "$(dirname "$destination")"
-  migrate_owned_link "$source" "$destination" "$legacy"
 
   if [[ -L "$destination" ]]; then
     if [[ "$(realpath "$destination")" == "$(realpath "$source")" ]]; then
@@ -84,8 +73,7 @@ link_skill() {
       fi
       relative="${item#"$destination"/}"
       expected="${source}/${relative}"
-      if [[ "$(readlink "$item")" != "${legacy}/${relative}" &&
-            "$(realpath "$item" 2>/dev/null)" != "$(realpath "$expected")" ]]; then
+      if [[ "$(realpath "$item" 2>/dev/null)" != "$(realpath "$expected")" ]]; then
         echo "agent-skills: refusing to replace unrelated skill link: $item" >&2
         return 1
       fi
@@ -114,14 +102,14 @@ link_agent() {
   echo "agent-skills: linked $destination"
 }
 
-# A skill or agent removed from dotfiles leaves its link dangling; only links
-# into dotfiles' agents tree are ours to remove.
+# A skill or agent removed from this repository leaves its link dangling; only
+# links into its agents tree are ours to remove.
 prune_links() {
   local dir link
   for dir in "${skill_roots[@]}" "${real_home}/.claude/agents" "${real_home}/.codex/agents"; do
     [[ -d "$dir" ]] || continue
     for link in "$dir"/*; do
-      [[ -L "$link" && ! -e "$link" && "$(readlink "$link")" == "${dotfiles_root}/agents/.agents/"* ]] || continue
+      [[ -L "$link" && ! -e "$link" && "$(readlink "$link")" == "${repo_root}/agents/.agents/"* ]] || continue
       rm -- "$link"
       echo "agent-skills: removed dangling $link"
     done
@@ -211,8 +199,8 @@ check() {
       failed=1
     else
       resolved="$(realpath "$skill")"
-      if [[ "$resolved" == "${dotfiles_root}/"* ]]; then
-        echo "agent-skills: provider skill is accidentally stored in dotfiles: $provider" >&2
+      if [[ "$resolved" == "${repo_root}/"* ]]; then
+        echo "agent-skills: provider skill is accidentally stored in agentfiles: $provider" >&2
         failed=1
       fi
       if [[ "$provider" == "hey" || "$provider" == "fizzy" ]]; then

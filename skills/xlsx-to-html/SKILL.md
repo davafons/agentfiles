@@ -16,9 +16,9 @@ pip install openpyxl
 ## Usage
 
 ```bash
-python ~/dotfiles/skills/xlsx-to-html/xlsx_to_web.py input.xlsx
-python ~/dotfiles/skills/xlsx-to-html/xlsx_to_web.py input.xlsx --output-dir ./docs
-python ~/dotfiles/skills/xlsx-to-html/xlsx_to_web.py ./folder_with_excels/
+python ~/workspace/agentfiles/skills/xlsx-to-html/xlsx_to_web.py input.xlsx
+python ~/workspace/agentfiles/skills/xlsx-to-html/xlsx_to_web.py input.xlsx --output-dir ./docs
+python ~/workspace/agentfiles/skills/xlsx-to-html/xlsx_to_web.py ./folder_with_excels/
 ```
 
 ## Output Features

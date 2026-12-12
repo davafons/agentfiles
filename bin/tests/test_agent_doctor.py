@@ -16,11 +16,11 @@ class AgentDoctorTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         root = Path(self.tmp.name)
-        self.home, self.dotfiles = root / "home", root / "dotfiles"
-        self.manifest = self.dotfiles / "agents/.mcporter/mcporter.json"
+        self.home, self.root = root / "home", root / "agentfiles"
+        self.manifest = self.root / "agents/.mcporter/mcporter.json"
         self.write(self.manifest, json.dumps({"mcpServers": {"grafana": {"command": "codex-mcp-grafana", "env": {"GRAFANA_URL": "http://monitoring:3010"}}}}))
-        self.write(self.dotfiles / "codex/.codex/dotfiles.toml", 'model = "m"\n[features]\nhooks = true\n')
-        self.write(self.dotfiles / "hermes/.hermes/config.yaml", "model: a\n")
+        self.write(self.root / "codex/.codex/agentfiles.toml", 'model = "m"\n[features]\nhooks = true\n')
+        self.write(self.root / "hermes/.hermes/config.yaml", "model: a\n")
         (self.home / ".mcporter").mkdir(parents=True)
         (self.home / ".mcporter/mcporter.json").symlink_to(self.manifest)
         self.write(self.home / ".codex/config.toml", 'model = "m"\n[features]\nhooks = true\n[projects."/x"]\ntrust_level = "trusted"\n')
@@ -33,7 +33,7 @@ class AgentDoctorTests(unittest.TestCase):
         path.write_text(text)
 
     def check(self):
-        return doctor.check(self.home, self.dotfiles)
+        return doctor.check(self.home, self.root)
 
     def test_matching_setup_passes(self):
         self.assertEqual(self.check(), ([], []))
@@ -69,7 +69,7 @@ class AgentDoctorTests(unittest.TestCase):
     def test_codex_drift_fails(self):
         self.write(self.home / ".codex/config.toml", 'model = "other"\n[features]\nhooks = false\n')
         failures, _ = self.check()
-        self.assertEqual(sorted(failures), ["codex features.hooks is False, dotfiles.toml says True", "codex model is 'other', dotfiles.toml says 'm'"])
+        self.assertEqual(sorted(failures), ["codex features.hooks is False, agentfiles.toml says True", "codex model is 'other', agentfiles.toml says 'm'"])
 
     def test_hermes_drift_only_warns(self):
         self.write(self.home / ".hermes/config.yaml", "model: b\n")
@@ -81,7 +81,7 @@ class AgentDoctorTests(unittest.TestCase):
 class YukeDoctorTests(AgentDoctorTests):
     def setUp(self):
         super().setUp()
-        self.source = self.dotfiles / "yuke-rust/.config/yuke-rust"
+        self.source = self.root / "yuke-rust/.config/yuke-rust"
         self.profile = self.home / ".config/yuke-rust"
         self.write(self.source / "config.json", json.dumps({"plugins": [{"path": "./plugins/models", "options": {"startupModel": "m", "tokenSpeed": True}}]}))
         self.write(self.source / "providers.json", json.dumps({"providers": [{"id": "bridge", "base_url": "http://127.0.0.1:1/v1", "api_key_env": "BRIDGE_KEY"}]}))
@@ -112,7 +112,7 @@ class YukeDoctorTests(AgentDoctorTests):
     def test_profile_file_missing_fails(self):
         (self.profile / "plugins/models/index.ts").unlink()
         failures, _ = self.check()
-        self.assertTrue(any("not links to dotfiles" in line for line in failures))
+        self.assertTrue(any("not links to agentfiles" in line for line in failures))
 
     def test_dangling_link_in_profile_fails(self):
         (self.profile / "plugins/old").mkdir(parents=True)
@@ -129,7 +129,7 @@ class YukeDoctorTests(AgentDoctorTests):
         self.assertIn("literal api_key", failures[0])
 
     def test_auth_file_in_package_fails(self):
-        self.write(self.dotfiles / "yuke-rust/state/auth.json", "{}")
+        self.write(self.root / "yuke-rust/state/auth.json", "{}")
         failures, _ = self.check()
         self.assertEqual(len(failures), 1)
         self.assertIn("credential file", failures[0])

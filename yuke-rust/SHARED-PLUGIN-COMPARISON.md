@@ -43,7 +43,7 @@ The local role implementation saves each child's role in `roles/<id>.json` and r
 ```sh
 mkdir -p /tmp/yuke-plugins-a6106be
 git -C ~/workspace/yuke-plugins archive a6106be plugins | tar -x -C /tmp/yuke-plugins-a6106be
-python3 ~/dotfiles/yuke-rust/scripts/compare_shared_plugins.py --upstream /tmp/yuke-plugins-a6106be --binary ~/workspace/yuke/target/debug/yuke
+python3 ~/workspace/agentfiles/yuke-rust/scripts/compare_shared_plugins.py --upstream /tmp/yuke-plugins-a6106be --binary ~/workspace/yuke/target/debug/yuke
 ```
 
 The script uses the real widget and session test hosts with scripted model replies. It makes no external model requests. It writes source hashes, a source diff, generated comparison tests, and logs under `~/workspace/yuke/target/shared-plugin-comparison`. The script reads an archive so it does not depend on the checkout's branch.

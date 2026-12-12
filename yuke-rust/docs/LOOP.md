@@ -38,7 +38,7 @@ Closing the session, quitting, and `/reload` stop all loops. A loop has no saved
 ## Checks
 
 ```sh
-python3 ~/dotfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
+python3 ~/workspace/agentfiles/yuke-rust/scripts/verify.py --source ~/workspace/yuke --binary ~/.local/lib/yuke-rust/bin/yuke
 ```
 
 `tests/tools.test.ts` arms a one-second loop through the tool in a test host. It checks that the tick reaches its owning session once and that stop ends it. It uses a fixture reply, not a real provider.
