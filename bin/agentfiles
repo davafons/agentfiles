@@ -180,8 +180,10 @@ def check(home, parts):
     if "skills" in parts:
         failures += provider_problems(home)
     failures += missing_dependencies(parts)
-    if sys.platform == "darwin":
-        failures += setup_problems(home, parts)
+    if "mcp" in parts:
+        failures += credential_problems(home)
+    if sys.platform == "darwin" and "bin" in parts:
+        failures += browser_problems(home)
     return failures
 
 
@@ -192,22 +194,32 @@ def missing_dependencies(parts):
                 yield f"missing {command}, which {part} needs: {install}"
 
 
-def setup_problems(home, parts):
-    """What the Mac needs besides commands: the launchers' Keychain items and the browser setup."""
-    if "mcp" in parts:
-        for launcher in sorted((ROOT / "mcp").glob("*-mcp")):
-            for item in re.findall(r'keychain_service="([^"]+)"', launcher.read_text()):
-                found = subprocess.run(["security", "find-generic-password", "-a", os.environ.get("USER", ""),
-                                        "-s", item], capture_output=True).returncode == 0
-                if not found:
-                    yield f"missing Keychain item {item} for {launcher.name}: security add-generic-password -a \"$USER\" -s {item} -w"
-    if "bin" in parts:
-        if not BRAVE.is_dir():
-            yield f"missing {BRAVE}, the browser playwright-cli drives"
-        env = home / ".config/playwright-cli/env"
-        if not re.search(r"^PLAYWRIGHT_MCP_EXTENSION_TOKEN=.", env.read_text() if env.is_file() else "", re.M):
-            yield (f"missing PLAYWRIGHT_MCP_EXTENSION_TOKEN in {env}: install the Playwright extension in Brave "
-                   "and copy the token from its status page")
+def credential_problems(home):
+    """Each credential a launcher reads through mcp-credential: a file only its owner can read, or
+    on a Mac a Keychain item."""
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+    for launcher in sorted((ROOT / "mcp").glob("*-mcp")):
+        for name in re.findall(r"mcp-credential ([\w-]+)", launcher.read_text()):
+            file, item = config / name / "api-key", f"com.davafons.codex.mcp-{name}"
+            if file.is_file():
+                if file.stat().st_mode & 0o077:
+                    yield f"{file} for {launcher.name} is readable by others: chmod 600 {file}"
+            elif sys.platform != "darwin":
+                yield f"missing {file} for {launcher.name}: save the credential there with mode 600"
+            elif subprocess.run(["security", "find-generic-password", "-a", os.environ.get("USER", ""),
+                                 "-s", item], capture_output=True).returncode != 0:
+                yield (f"missing credential for {launcher.name}: security add-generic-password -a \"$USER\" "
+                       f"-s {item} -w, or save it in {file} with mode 600")
+
+
+def browser_problems(home):
+    """What the Mac needs for playwright-cli: Brave and the extension token."""
+    if not BRAVE.is_dir():
+        yield f"missing {BRAVE}, the browser playwright-cli drives"
+    env = home / ".config/playwright-cli/env"
+    if not re.search(r"^PLAYWRIGHT_MCP_EXTENSION_TOKEN=.", env.read_text() if env.is_file() else "", re.M):
+        yield (f"missing PLAYWRIGHT_MCP_EXTENSION_TOKEN in {env}: install the Playwright extension in Brave "
+               "and copy the token from its status page")
 
 
 def written_secrets(servers):
@@ -215,7 +227,7 @@ def written_secrets(servers):
         for table in ("env", "headers"):
             for key, value in (server.get(table) or {}).items():
                 if SECRET_NAME.search(key) and not INDIRECT.match(str(value)):
-                    yield f"mcporter server {name} has {table}.{key} written into the manifest; read it from the Keychain or ${{VAR}}"
+                    yield f"mcporter server {name} has {table}.{key} written into the manifest; read it in a launcher through mcp-credential or ${{VAR}}"
 
 
 def differences(want, have, prefix=""):

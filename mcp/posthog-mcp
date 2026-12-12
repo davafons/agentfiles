@@ -3,14 +3,10 @@
 # read-only: the personal API key carries only :read scopes, and readonly=true drops every
 # create/update/delete tool from the list besides. Sessions start in Shirabe (project 563672);
 # switch-project reaches Wariwari, Parcela and Sagyocafe in the same organization.
-# The key stays in the macOS Keychain, not in mcporter.json.
+# The key comes from POSTHOG_API_KEY or mcp-credential, never from mcporter.json.
 set -euo pipefail
 
-keychain_service="com.davafons.codex.mcp-posthog"
-token="$(security find-generic-password -a "${USER}" -s "$keychain_service" -w 2>/dev/null)" || {
-  echo "posthog-mcp: missing Keychain item '$keychain_service'" >&2
-  exit 1
-}
+token="${POSTHOG_API_KEY:-$(mcp-credential posthog)}"
 
 # mcp-remote expands ${POSTHOG_AUTH_HEADER} itself, so the key never sits in this process's argv.
 export POSTHOG_AUTH_HEADER="Bearer ${token}"

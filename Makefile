@@ -28,7 +28,7 @@ doctor:
 	@$(AGENTFILES) check --profile "$(PROFILE)"
 
 check:
-	@shellcheck "$(ROOT)"/mcp/*-mcp "$(ROOT)/bin/playwright-cli"
+	@shellcheck "$(ROOT)"/mcp/*-mcp "$(ROOT)/mcp/mcp-credential" "$(ROOT)/bin/playwright-cli"
 	@cd "$(ROOT)" && python3 -B -m unittest discover -s tests
 
 sync:

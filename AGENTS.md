@@ -13,8 +13,8 @@ you add, rename or remove a skill, server, plugin or setting.
   job: extend the skill that covers a topic rather than adding a second one.
 - Every MCP server goes in `mcp/mcporter.json`, with a launcher in `mcp/` when it needs a
   credential, and is reached through the `mcporter` skill. Don't register servers in a harness:
-  their tool definitions would load into every session. Read credentials from the Keychain or a
-  file outside the repository, never write them here.
+  their tool definitions would load into every session. A launcher reads its credential through
+  `mcp/mcp-credential` (a mode 600 file, or the Keychain on a Mac), never from this repository.
 - Prefer a harness default to a setting that restates it, and remove a setting the harness
   ignores or deprecates.
 - `bin/agentfiles` holds the profiles and what each folder links to. Run `make check`, then

@@ -37,11 +37,10 @@ missing one. The list lives in `DEPENDENCIES` in `bin/agentfiles`.
 | mcp | `mcp-victoriametrics`, `mcp-victorialogs` | `go install` from VictoriaMetrics, into `~/.local/bin` |
 | bin | `node`, `npm` | Brewfile |
 
-On a Mac, `make doctor` also checks:
+`make doctor` also checks:
 
-- **Keychain items:** the MCP launchers read their credentials from the Keychain items listed
-  under [MCP servers](#mcp-servers).
-- **Browser:** the `browser` skill drives Brave through the Playwright extension. Install Brave
+- **MCP credentials:** each launcher's credential, as [MCP servers](#mcp-servers) describes.
+- **Browser,** on a Mac: the `browser` skill drives Brave through the Playwright extension. Install Brave
   (in the Brewfile) and the extension, then put the token from the extension's status page in
   `~/.config/playwright-cli/env` as `PLAYWRIGHT_MCP_EXTENSION_TOKEN=...`. On first use,
   `playwright-cli` installs its pinned Playwright into `~/.local/share/playwright-cli`.
@@ -59,7 +58,7 @@ The `browser` skill and `playwright-cli` work only on a Mac.
 | `claude/` | `~/.claude/` | Claude Code `settings.json` and the status line |
 | `codex/config.toml` | not linked | The Codex settings this repository owns; `make doctor` compares them with `~/.codex/config.toml`, which Codex rewrites |
 | `yuke/` | `~/.config/yuke/` | Yuke's plugins, providers, system prompt and local plugins |
-| `mcp/` | `~/.mcporter/mcporter.json`, `~/bin/` | The MCP servers and the launchers that start them with their credentials |
+| `mcp/` | `~/.mcporter/mcporter.json`, `~/bin/` | The MCP servers, the launchers that start them, and `mcp-credential`, which reads a launcher's credential |
 | `bin/` | `~/bin/` | `agentfiles`, `agent-usage` and `playwright-cli` |
 | `tests/` | not linked | `make check` |
 
@@ -120,18 +119,20 @@ written into the manifest.
 
 | Server | For | Started by | Credential |
 |---|---|---|---|
-| `grafana` | Dashboards, Prometheus, Loki, alerts, incidents | `mcp/grafana-mcp` (`mcp-grafana`) | Keychain `com.davafons.codex.mcp-grafana` |
+| `grafana` | Dashboards, Prometheus, Loki, alerts, incidents | `mcp/grafana-mcp` (`mcp-grafana`) | `GRAFANA_SERVICE_ACCOUNT_TOKEN` or `mcp-credential grafana` |
 | `victoriametrics` | Metrics, MetricsQL | `mcp-victoriametrics` | None (`monitoring:8428`) |
 | `victorialogs` | Logs, LogsQL | `mcp-victorialogs` | None (`monitoring:9428`) |
-| `karakeep` | Saved bookmarks at `board.davafons.cc` | `mcp/karakeep-mcp` (`@karakeep/mcp`) | `KARAKEEP_API_KEY`, then `~/.config/karakeep/api-key`, then Keychain `com.davafons.codex.mcp-karakeep` |
+| `karakeep` | Saved bookmarks at `board.davafons.cc` | `mcp/karakeep-mcp` (`@karakeep/mcp`) | `KARAKEEP_API_KEY` or `mcp-credential karakeep` |
 | `mobbin` | App design screens | Remote, `api.mobbin.com/mcp` | `mcporter auth mobbin` once |
-| `umami` | Traffic of LOST COORDS' static sites | `mcp/umami-mcp` (`@umami/mcp`) | Keychain `com.davafons.codex.mcp-umami` |
-| `posthog` | Product analytics of LOST COORDS' apps, read-only | `mcp/posthog-mcp` (`mcp-remote`) | Keychain `com.davafons.codex.mcp-posthog` |
+| `umami` | Traffic of LOST COORDS' static sites | `mcp/umami-mcp` (`@umami/mcp`) | `UMAMI_API_TOKEN` or `mcp-credential umami` |
+| `posthog` | Product analytics of LOST COORDS' apps, read-only | `mcp/posthog-mcp` (`mcp-remote`) | `POSTHOG_API_KEY` or `mcp-credential posthog` |
 | `gsc` | Google Search Console for David's sites | `mcp/gsc-mcp` (`mcp-search-console`) | OAuth client in `~/.config/gsc/client_secrets.json` |
-| `bing-webmaster` | Bing Webmaster Tools for wariwari.jp | `mcp/bing-webmaster-mcp` (`mcp-server-bwt`) | Keychain `com.davafons.codex.mcp-bing-webmaster` |
+| `bing-webmaster` | Bing Webmaster Tools for wariwari.jp | `mcp/bing-webmaster-mcp` (`mcp-server-bwt`) | `BING_WEBMASTER_API_KEY` or `mcp-credential bing-webmaster` |
 
-Save a Keychain item with `security add-generic-password -a "$USER" -s <item> -w`. On Linux, save
-the Karakeep key to `~/.config/karakeep/api-key` with mode 600.
+`mcp-credential <name>` reads `~/.config/<name>/api-key` (under `$XDG_CONFIG_HOME` when set), and
+refuses it unless only its owner can read it: `chmod 600`. Without the file, on a Mac it reads the
+Keychain item `com.davafons.codex.mcp-<name>`, which `security add-generic-password -a "$USER" -s
+com.davafons.codex.mcp-<name> -w` saves. A launcher's environment variable, when set, comes first.
 
 To add a server, put it in `mcp/mcporter.json` and add a row to the `mcporter` skill.
 

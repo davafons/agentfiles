@@ -112,9 +112,10 @@ class Check(unittest.TestCase):
             patch = mock.patch.object(agentfiles, name, lambda *args: [])
             patch.start()
             self.addCleanup(patch.stop)
-        patch = mock.patch.object(agentfiles, "setup_problems", lambda *args: iter(()))
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name in ("credential_problems", "browser_problems"):
+            patch = mock.patch.object(agentfiles, name, lambda *args: iter(()))
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def check(self):
         return agentfiles.check(self.home, EVERY_PART)
@@ -163,9 +164,45 @@ class Machine(unittest.TestCase):
             env = Path(home) / ".config/playwright-cli/env"
             env.parent.mkdir(parents=True)
             env.write_text("PLAYWRIGHT_MCP_EXTENSION_TOKEN=\n")
-            self.assertEqual(len(list(agentfiles.setup_problems(Path(home), ["bin"]))), 1)
+            self.assertEqual(len(list(agentfiles.browser_problems(Path(home)))), 1)
             env.write_text("PLAYWRIGHT_MCP_EXTENSION_TOKEN=abc\n")
-            self.assertEqual(list(agentfiles.setup_problems(Path(home), ["bin"])), [])
+            self.assertEqual(list(agentfiles.browser_problems(Path(home))), [])
+
+    def test_on_linux_each_launcher_needs_a_credential_file_only_its_owner_reads(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(agentfiles.sys, "platform", "linux"), \
+                mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": ""}):
+            problems = list(agentfiles.credential_problems(Path(home)))
+            self.assertIn(f"missing {home}/.config/grafana/api-key for grafana-mcp: "
+                          "save the credential there with mode 600", problems)
+            names = ["bing-webmaster", "grafana", "karakeep", "posthog", "umami"]
+            self.assertEqual(len(problems), len(names))
+            for name in names:
+                file = Path(home) / ".config" / name / "api-key"
+                file.parent.mkdir(parents=True)
+                file.write_text("key")
+                file.chmod(0o600)
+            self.assertEqual(list(agentfiles.credential_problems(Path(home))), [])
+            file.chmod(0o644)
+            self.assertEqual(list(agentfiles.credential_problems(Path(home))),
+                             [f"{file} for umami-mcp is readable by others: chmod 600 {file}"])
+
+
+class Credential(unittest.TestCase):
+    def read(self, config):
+        return subprocess.run([ROOT / "mcp/mcp-credential", "grafana"], capture_output=True, text=True,
+                              env={**os.environ, "XDG_CONFIG_HOME": config})
+
+    def test_the_file_is_read_only_while_no_one_else_can_read_it(self):
+        with tempfile.TemporaryDirectory() as config:
+            file = Path(config) / "grafana/api-key"
+            file.parent.mkdir()
+            file.write_text("secret")
+            file.chmod(0o600)
+            self.assertEqual(self.read(config).stdout, "secret")
+            file.chmod(0o644)
+            result = self.read(config)
+            self.assertEqual((result.returncode, result.stdout), (1, ""))
+            self.assertIn("chmod 600", result.stderr)
 
 
 class Ignored(unittest.TestCase):
