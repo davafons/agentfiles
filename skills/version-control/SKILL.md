@@ -103,6 +103,9 @@ run no checks, and don't push or set bookmarks.
   `jj config get aliases.push` before relying on it; it can run `jj fix` and
   modify commits even during a dry run. Check the resulting patch and rerun
   affected checks before the real push. Do not bypass the alias if it fails.
+- Another session can move `main` while you work. Before setting or pushing it, check that `main`
+  is still the commit you built on, and stop if it isn't: a refused `jj bookmark set` followed by a
+  push sends someone else's change.
 - Avoid broad pushes. `--all` includes tags, and tracked tags can be pushed by
   default. Do not use obsolete `--allow-new` or disable push validation to
   work around an error.
