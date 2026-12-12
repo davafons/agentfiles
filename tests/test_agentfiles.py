@@ -154,9 +154,9 @@ class Providers(unittest.TestCase):
 
 class Machine(unittest.TestCase):
     def test_a_missing_command_names_its_part_and_how_to_install_it(self):
-        with mock.patch("shutil.which", lambda command: None if command == "rg" else "/bin/true"):
+        with mock.patch("shutil.which", lambda command: None if command == "jj" else "/bin/true"):
             self.assertEqual(list(agentfiles.missing_dependencies(["skills"])),
-                             ["missing rg, which skills needs: make deps"])
+                             ["missing jj, which skills needs: make deps"])
 
     def test_the_browser_needs_the_extension_token(self):
         with tempfile.TemporaryDirectory() as home, mock.patch.object(agentfiles, "BRAVE", Path(home)):

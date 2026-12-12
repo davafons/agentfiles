@@ -4,6 +4,5 @@ brew "node"        # npx for the MCP launchers, npm for playwright-cli
 brew "uv"          # uvx for the MCP launchers
 brew "jq"          # the Claude Code status line
 brew "shellcheck"  # make check
-brew "ripgrep"     # the tasks skill
 brew "jj"          # the version-control skill
 cask "brave-browser"  # the browser skill, through playwright-cli

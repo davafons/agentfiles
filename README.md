@@ -30,7 +30,7 @@ missing one. The list lives in `DEPENDENCIES` in `bin/agentfiles`.
 | claude | `claude`, `jq` | Claude Code's installer; Brewfile |
 | codex | `codex` | Codex's installer |
 | yuke | `yuke` | `bash tools/install.sh` in `~/workspace/yuke` |
-| skills | `rg`, `jj` | Brewfile |
+| skills | `jj` | Brewfile |
 | skills | `wariwari` | `~/workspace/wariwari-cli` |
 | mcp | `npx`, `uvx` | Brewfile (`node`, `uv`) |
 | mcp | `mcporter` | `npm install -g --prefix ~/.local mcporter` |
@@ -46,10 +46,7 @@ On a Mac, `make doctor` also checks:
   `~/.config/playwright-cli/env` as `PLAYWRIGHT_MCP_EXTENSION_TOKEN=...`. On first use,
   `playwright-cli` installs its pinned Playwright into `~/.local/share/playwright-cli`.
 
-Other services the skills use but `make doctor` can't check:
-
-- the Obsidian vault in `~/Documents/Archivum` (tasks);
-- `mcporter auth mobbin` (the mobbin server).
+`make doctor` can't check the Mobbin login: run `mcporter auth mobbin` once.
 
 The `browser` skill and `playwright-cli` work only on a Mac.
 
@@ -96,17 +93,19 @@ To use the claude.ai connectors in one project, set `"disableClaudeAiConnectors"
 Each skill loads when the task matches its description, or with `/name` in Claude Code and
 `$name` in Yuke.
 
-| Skill | Use it for |
-|---|---|
-| `browser` | Research the web and use websites in David's Brave, through `playwright-cli` |
-| `mcporter` | Reach the MCP servers below on demand |
-| `tasks` | Tasks as `#task` lines in the Obsidian vault |
-| `painted-art` | Hand-painted-looking web art made with Codex image generation, keyed and exported for the web |
-| `perf-pass` | Make a Rails, Hotwire and lostcoords-ui app faster, with the measuring scripts |
-| `product-research` | Competitors, search demand, name and domain for a new product idea |
-| `redesign` | Redesign a web product: references, three HTML mockups, then a staged build |
-| `write-copy` | Write or review copy in English, Japanese or Spanish so it doesn't read as AI-written |
-| `version-control` | The jj and Git workflow: task workspaces, splitting changes into commits, landing on main, pushing, recovery |
+| Skill | What it does | Loads when |
+|---|---|---|
+| `browser` | Drives David's Brave through `playwright-cli`, one background tab group per agent, and has the rules for web research | A task needs a real browser, or research that search alone can't settle |
+| `mcporter` | Lists the MCP servers below and how to call each through the `mcporter` CLI | A task needs monitoring, logs, bookmarks, analytics, Search Console or app-design screens |
+| `version-control` | The jj workflow: a task workspace off `main`, splitting changes into commits, rebasing, landing, pushing through bookmarks, recovering with the op log | Before history changes, landing, pushing or cleanup, and when asked to split changes |
+| `perf-pass` | A checklist of the causes that made sagyocafe and lostcoords-ui slow, each with how to find it and the fix, plus scripts for a production-mode server, cold-load and interaction harnesses and interleaved A/B runs | A Rails, Hotwire and lostcoords-ui app feels slow, or before reporting a speedup |
+| `redesign` | The process behind Shirabe's redesign: intake questions, references (sibling apps, Karakeep, Mobbin, Wada palettes), three HTML mockup directions in a screenshot gallery, a hybrid second round, a copy pass, then a staged build into the app | A redesign, a facelift or new UI mockups for a product |
+| `painted-art` | The recipe behind Shirabe's oil-painting hero: Codex image-generation prompts, chroma keying to transparency, CSS animation, the phone crop and AVIF/WebP export | Generated raster art for a web page: heroes, footers, illustrations, OG images |
+| `product-research` | The order and scripts that worked for wariwari: competitors (local language first), a feature matrix, search demand and SEO, then name and domain | A new product idea, "does this exist?", competitor or keyword research |
+| `write-copy` | David's voice guide, a checker for AI tells, and the review process, in English, Japanese and Spain Spanish | Writing or reviewing marketing and editorial copy |
+
+`redesign` builds on the `frontend-design` plugin rather than repeating it: `frontend-design` holds
+general guidance on visual taste, and `redesign` adds David's process and references around it.
 
 `make sync` installs the skill the `wariwari` CLI ships into `~/.agents/skills`.
 
