@@ -44,7 +44,7 @@ DEPENDENCIES = {
     "claude": {"claude": "curl -fsSL https://claude.ai/install.sh | bash", "jq": "make deps"},
     "codex": {"codex": "install Codex from https://developers.openai.com/codex"},
     "yuke": {"yuke": "bash tools/install.sh in ~/workspace/yuke"},
-    "skills": {"himalaya": "make deps", "gcalcli": "make deps", "rg": "make deps", "jj": "make deps",
+    "skills": {"rg": "make deps", "jj": "make deps",
                "wariwari": "link ~/workspace/wariwari-cli/bin/wariwari into PATH"},
     "mcp": {"mcporter": "npm install -g --prefix ~/.local mcporter", "npx": "make deps", "uvx": "make deps",
             "mcp-victoriametrics": "GOBIN=~/.local/bin go install "

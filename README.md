@@ -30,7 +30,7 @@ missing one. The list lives in `DEPENDENCIES` in `bin/agentfiles`.
 | claude | `claude`, `jq` | Claude Code's installer; Brewfile |
 | codex | `codex` | Codex's installer |
 | yuke | `yuke` | `bash tools/install.sh` in `~/workspace/yuke` |
-| skills | `himalaya`, `gcalcli`, `rg`, `jj` | Brewfile |
+| skills | `rg`, `jj` | Brewfile |
 | skills | `wariwari` | `~/workspace/wariwari-cli` |
 | mcp | `npx`, `uvx` | Brewfile (`node`, `uv`) |
 | mcp | `mcporter` | `npm install -g --prefix ~/.local mcporter` |
@@ -48,9 +48,7 @@ On a Mac, `make doctor` also checks:
 
 Other services the skills use but `make doctor` can't check:
 
-- the Obsidian vault in `~/Documents/Archivum` (notes, tasks);
-- the Zoho login in `~/.config/himalaya/config.toml` (mail);
-- the Google login of `gcalcli init` (calendar);
+- the Obsidian vault in `~/Documents/Archivum` (tasks);
 - `mcporter auth mobbin` (the mobbin server).
 
 The `browser` skill and `playwright-cli` work only on a Mac.
@@ -101,10 +99,7 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | Skill | Use it for |
 |---|---|
 | `browser` | Research the web and use websites in David's Brave, through `playwright-cli` |
-| `calendar` | Appointments, time blocks and routines in Google Calendar |
-| `mail` | Mail and drafts in Zoho Mail, through the himalaya CLI |
 | `mcporter` | Reach the MCP servers below on demand |
-| `notes` | Find, read and write Obsidian notes |
 | `tasks` | Tasks as `#task` lines in the Obsidian vault |
 | `painted-art` | Hand-painted-looking web art made with Codex image generation, keyed and exported for the web |
 | `perf-pass` | Make a Rails, Hotwire and lostcoords-ui app faster, with the measuring scripts |

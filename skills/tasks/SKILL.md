@@ -1,6 +1,6 @@
 ---
 name: tasks
-description: "Capture, organize, and complete David's actionable work as #task lines in his Obsidian vault. Use for ordinary tasks; coordinate with Calendar when a task has a time."
+description: "Capture, organize, and complete David's actionable work as #task lines in his Obsidian vault. Use to add, find, update or complete a task, or to answer what is due."
 ---
 
 # Tasks
@@ -40,14 +40,7 @@ creating the section right after the note's intro if it doesn't exist:
 
 1. Search before writing: `rg -n "#task" "${OBSIDIAN_VAULT:-$HOME/Documents/Archivum}" -g '*.md' | rg -i '<keywords>'`. If a matching open task exists, update it instead of adding another.
 2. Edit the target note in place, preserve frontmatter and formatting, and report the note path.
-3. Natural requests by commitment:
-   - "Add groceries to my list" → a task in `Life.md` (or the shopping list note if one exists).
-   - "I have to do X today" → a task with `⏳` today; if it's just a timed errand, a calendar event is enough.
-   - Appointments, meetups, workouts, meals, chores, simple reminders → calendar only (see `calendar`).
-   - Routines → calendar `Routines`/`Training`; their steps live in the routine note as plain checkboxes.
-   - Time-limited wishes that should guide free-time plans ("Lisa wants to see Christmas illuminations this year") → a bullet in the vault's `02 🎯 Areas/04 🎯 Goals/Season.md` with who and the window, not a task.
-   - Substantive, multi-step, or follow-up work → one task with sub-steps, not many tiny tasks.
-4. A task with a time: add `⏳ date` to the task and hand off to `calendar` for the block. Put the note's name in the event description only when the event is private. A time block never replaces the task.
-5. "What's on today/this week?" → read open `#task` lines (or `Today.md`'s queries): `⏳`/`📅` on or before today, then the next 7 days, then `#waiting`. Exclude `#someday` unless asked.
+3. "I have to do X today" → a task with `⏳` today. Substantive, multi-step or follow-up work → one task with sub-steps, not many tiny tasks.
+4. "What's on today/this week?" → read open `#task` lines (or `Today.md`'s queries): `⏳`/`📅` on or before today, then the next 7 days, then `#waiting`. Exclude `#someday` unless asked.
 
 `Today.md` is a generated view (Tasks plugin queries). Don't write tasks into it.
