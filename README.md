@@ -1,8 +1,8 @@
 # agentfiles
 
-The configuration of every coding agent on David's machines: the shared rules, the skills, the
-harness settings of Claude Code, Codex and Yuke, and the tools that link and check them. The rest
-of the machine setup is in [dotfiles](https://github.com/davafons/dotfiles).
+The setup of every coding agent on David's machines: one set of rules, the skills, the settings of
+Claude Code, Codex and Yuke, the MCP servers, and the tools that install and check them. The rest
+of the machine is in [dotfiles](https://github.com/davafons/dotfiles).
 
 ## Install
 
@@ -10,56 +10,157 @@ of the machine setup is in [dotfiles](https://github.com/davafons/dotfiles).
 git clone git@github.com:davafons/agentfiles ~/workspace/agentfiles
 cd ~/workspace/agentfiles
 jj git init --colocate
-make plan PROFILE=mb
-make install PROFILE=mb
-make doctor PROFILE=mb
+make install    # link this machine's profile into the home folder
+make sync       # install the skills that hey, fizzy and wariwari ship
+make doctor     # report anything that differs from the repository
 ```
 
-Each machine has a profile in `profiles/`, with the same names as in dotfiles. `make install`
-links the profile's packages into the home folder with GNU Stow, links the skills with
-`agent-skills`, and sets up the yuke-rust state. `make check` runs the shell checks and the tests.
+`make install` links each file of the profile and removes the links to files the repository no
+longer has. It never replaces a file or a link that isn't its own: it names it and goes on.
+`make check` runs the tests and lints.
 
 ## Layout
 
-| Package | Links | Holds |
+| Folder | Installs to | What it is |
 |---|---|---|
-| `agents` | `~/.agents/AGENTS.md`, `~/.mcporter` | The rules every agent loads, the skills (`personal/`, `davstack/`), the plugin marketplace and the MCP manifest |
-| `claude` | `~/.claude` | Claude Code settings, status line and commands; `CLAUDE.md` links to the shared rules |
-| `codex` | `~/.codex` | The shared rules for Codex and the settings agentfiles owns (`agentfiles.toml`) |
-| `yuke`, `yuke-rust` | `~/.config/yuke`, `~/.config/yuke-rust` | The Yuke profiles: plugins, providers, the system prompt. See their READMEs |
-| `plugins` | `~/plugins` | Local plugins of the `personal` marketplace |
-| `bin` | `~/bin` | `agent-skills`, `agent-doctor`, `agent-usage`, `davstack-sync`, `playwright-cli` and the MCP launchers ([Karakeep](bin/KARAKEEP.md)) |
-| `hermes` | none | A reference copy of the Hermes settings, which sync from Tower |
+| `rules/AGENTS.md` | `~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` | The rules every agent loads in every session |
+| `skills/` | `~/.agents/skills/`, `~/.claude/skills/` | The skills, one folder each |
+| `claude/` | `~/.claude/` | Claude Code `settings.json` and the status line |
+| `codex/config.toml` | not linked | The Codex settings this repository owns; `make doctor` compares them with `~/.codex/config.toml`, which Codex rewrites |
+| `yuke/` | `~/.config/yuke/` | Yuke's plugins, providers, system prompt and local plugins |
+| `mcp/` | `~/.mcporter/mcporter.json`, `~/bin/` | The MCP servers and the launchers that start them with their credentials |
+| `bin/` | `~/bin/` | `agentfiles`, `agent-usage` and `playwright-cli` |
+| `tests/` | not linked | `make check` |
 
-`skills/` holds skills that no harness links yet.
+The profile picks the folders a machine installs. The profiles are in `bin/agentfiles`:
 
-## One set of rules
+| Profile | Machine | Installs |
+|---|---|---|
+| `mb` | Personal Mac | rules, skills, claude, codex, yuke, mcp, bin |
+| `omen` | Linux workstation | rules, skills, claude, codex, mcp, bin |
+| `tower` | Linux server | rules, skills, claude, codex, mcp, bin |
+| `work` | Work Mac | bin |
 
-[`agents/.agents/AGENTS.md`](agents/.agents/AGENTS.md) is the one set of rules every agent loads:
-`~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` all link to it, and Yuke
-reads `~/.agents/AGENTS.md`. Every session pays for it on every call, so it holds only what applies
-to all work. Guidance that only some tasks need goes in a skill under
-`agents/.agents/personal/skills`, listed in `bin/bin/agent-skills`. A skill with
-`disable-model-invocation: true` stays out of the prompts of Claude Code and Yuke; load it by name.
+## What a session loads
 
-## Context and cost
+Every model call reads the whole context again, so what loads at the start is paid for on every
+call. A new Claude Code session starts at about 16k tokens.
 
-Claude's [settings](claude/.claude/settings.json) keep the startup context small: claude.ai
-connectors and synced claude.ai skills are off, subagents without an explicit model run on Sonnet,
-Opus compacts at 200k tokens and Fable at 300k. Yuke compacts at 400k
-(`bundled.compaction.maxContextTokens` in [its config](yuke/.config/yuke/config.json)). To use the
-claude.ai connectors in one project, set `"disableClaudeAiConnectors": false` in its
+| What | Loads | Cost |
+|---|---|---|
+| `rules/AGENTS.md` | Always, in Claude Code, Codex and Yuke | About 900 tokens |
+| Skill names and descriptions | Always; the body only when the skill is used | About 50 tokens a skill |
+| Claude Code plugins | Their skills and agents are listed, like skills | See below |
+| MCP servers | Never: agents reach them through the `mcporter` skill when needed | None |
+| claude.ai connectors and synced skills | Never: `settings.json` turns them off | None |
+
+To use the claude.ai connectors in one project, set `"disableClaudeAiConnectors": false` in its
 `.claude/settings.local.json`.
 
-`agent-usage` shows where Claude Code's tokens go, by day, project, model, main session or
-subagent, context size and session, priced at API list prices:
+## Skills
 
-```sh
-agent-usage --days 3
-agent-usage --since 2026-12-09 --by project,session --top 10
-```
+Each skill loads when the task matches its description, or with `/name` in Claude Code and
+`$name` in Yuke.
 
-## davstack
+| Skill | Use it for |
+|---|---|
+| `browser` | Research the web and drive websites in David's Brave, through `playwright-cli` |
+| `calendar` | Appointments, time blocks and routines in Google Calendar |
+| `mail` | Mail and drafts in Zoho Mail, through the himalaya CLI |
+| `mcporter` | Reach the MCP servers below on demand |
+| `notes` | Find, read and write Obsidian notes |
+| `tasks` | Tasks as `#task` lines in the Obsidian vault |
+| `painted-art` | Hand-painted-looking web art made with Codex image generation, keyed and exported for the web |
+| `perf-pass` | Make a Rails, Hotwire and lostcoords-ui app faster, with the measuring scripts |
+| `product-research` | Competitors, search demand, name and domain for a new product idea |
+| `redesign` | Redesign a web product: references, three HTML mockups, then a staged build |
+| `write-copy` | Write or review copy in English, Japanese or Spanish so it doesn't read as AI-written |
+| `version-control` | The jj and Git workflow: task workspaces, landing on main, pushing, recovery |
+| `split-revset` | Split the jj working copy into commits grouped by feature |
 
-[davstack](agents/.agents/davstack/README.md) is pstack's Claude Code tree with local edits.
-`davstack-sync` merges upstream changes; `agent-skills link` installs its skills and agents.
+`make sync` adds the skills that these CLIs ship, into `~/.agents/skills` only:
+
+| Skill | From | Loads |
+|---|---|---|
+| `hey` | the `hey` CLI | Only on request; `mail` covers mail |
+| `fizzy` | the `fizzy` CLI | Only on request; `tasks` covers tasks |
+| `wariwari` | the `wariwari` CLI | When the task matches |
+
+To add a skill, make `skills/<name>/SKILL.md` and run `make install`.
+
+## MCP servers
+
+The servers are in [`mcp/mcporter.json`](mcp/mcporter.json). No harness registers them, so none
+of their tool definitions load into a session: the `mcporter` skill calls them with the
+`mcporter` CLI when a task needs one (`mcporter list <server>` shows its tools).
+`make doctor` fails when a server is also registered in Codex or Claude Code, or when a secret is
+written into the manifest.
+
+| Server | For | Started by | Credential |
+|---|---|---|---|
+| `grafana` | Dashboards, Prometheus, Loki, alerts, incidents | `mcp/grafana-mcp` (`mcp-grafana`) | Keychain `com.davafons.codex.mcp-grafana` |
+| `victoriametrics` | Metrics, MetricsQL | `mcp-victoriametrics` | None (`monitoring:8428`) |
+| `victorialogs` | Logs, LogsQL | `mcp-victorialogs` | None (`monitoring:9428`) |
+| `karakeep` | Saved bookmarks at `board.davafons.cc` | `mcp/karakeep-mcp` (`@karakeep/mcp`) | `KARAKEEP_API_KEY`, then `~/.config/karakeep/api-key`, then Keychain `com.davafons.codex.mcp-karakeep` |
+| `mobbin` | App design screens | Remote, `api.mobbin.com/mcp` | `mcporter auth mobbin` once |
+| `umami` | Traffic of LOST COORDS' static sites | `mcp/umami-mcp` (`@umami/mcp`) | Keychain `com.davafons.codex.mcp-umami` |
+| `posthog` | Product analytics of LOST COORDS' apps, read-only | `mcp/posthog-mcp` (`mcp-remote`) | Keychain `com.davafons.codex.mcp-posthog` |
+| `gsc` | Google Search Console for David's sites | `mcp/gsc-mcp` (`mcp-search-console`) | OAuth client in `~/.config/gsc/client_secrets.json` |
+| `bing-webmaster` | Bing Webmaster Tools for wariwari.jp | `mcp/bing-webmaster-mcp` (`mcp-server-bwt`) | Keychain `com.davafons.codex.mcp-bing-webmaster` |
+
+Save a Keychain item with `security add-generic-password -a "$USER" -s <item> -w`. On Linux, save
+the Karakeep key to `~/.config/karakeep/api-key` with mode 600.
+
+Codex also connects natively to the servers in [`codex/config.toml`](codex/config.toml):
+OpenAI's developer docs, Blender, FreeCAD and Xcode.
+
+## Claude Code
+
+[`claude/settings.json`](claude/settings.json):
+
+- runs without permission prompts and with no attribution in commits or pull requests;
+- turns off claude.ai connectors and synced claude.ai skills;
+- runs subagents without an explicit model on Sonnet;
+- compacts Opus 5.5 at 200k tokens and Fable 5.2 at 300k;
+- reports each new session to Rex, and shows the model, folder, jj change, context and limits in
+  the status line ([`claude/statusline.sh`](claude/statusline.sh)).
+
+Plugins from the official marketplace: `frontend-design`, `code-simplifier`, `security-guidance`,
+`claude-md-management`, `claude-code-setup`, `ruby-lsp` and `swift-lsp`.
+
+## Codex
+
+[`codex/config.toml`](codex/config.toml) holds the model (`gpt-6.2-sol`, medium effort), no
+approvals and no sandbox, hooks, and the native MCP servers. Codex reads the skills from
+`~/.agents/skills` and the rules from `~/.codex/AGENTS.md`.
+
+## Yuke
+
+`~/workspace/yuke` builds the installed Yuke. [`yuke/config.json`](yuke/config.json) lists its
+plugins, and `plugins.lock` pins the Git ones; after changing the lock, run
+`yuke plugin sync --locked`.
+
+| Plugin | From | Does |
+|---|---|---|
+| `profile-prompt` | `yuke/plugins` | Replaces the base prompt with [`yuke/SYSTEM.md`](yuke/SYSTEM.md) |
+| `dashboard` | `yuke/plugins` | The start screen and its one-key menu |
+| `questions` | `yuke/plugins` | Questions from the agent that wait for `/questions` |
+| `speed` | `yuke/plugins` | Output tokens per second in the status bar |
+| `shell` | `yuke/plugins` | `!command` runs a command and saves its output without a model turn |
+| `vim`, `btw`, `subagents`, `titles`, `mailbox`, `skills`, `rex`, solarized theme | lostcoords/yuke-plugins | Vim keys, side questions, subagents, session titles, messages between sessions, `$skill`, Rex panes |
+| `web`, `handoff` | xyaman/dotfiles | Web search and fetch, session handoff |
+| `usage` | davafons/xyaman-dotfiles | `/usage`, with Codex credit balances |
+| `vostro` | lostcoords/vostro | Issues and memory |
+
+[`yuke/providers.json`](yuke/providers.json) has two providers: `claude-bridge` (Opus, Sonnet,
+Haiku and Fable through the Claude Bridge app on `127.0.0.1:4123`) and `openai-codex`. Yuke
+compacts at 400k tokens (`bundled.compaction.maxContextTokens`): the bridge models have a 1M
+window, and each call reads the whole context again.
+
+## Tools
+
+| Tool | Does |
+|---|---|
+| `agentfiles` | `install`, `check`, `sync` and `status`; the Makefile calls it |
+| `agent-usage` | Where Claude Code's tokens go, by day, project, model, subagent, context size or session, at API prices: `agent-usage --days 3 --by project,session` |
+| `playwright-cli` | Drives Brave through the Playwright extension, one background tab group per agent; the `browser` skill uses it |
