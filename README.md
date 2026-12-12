@@ -86,6 +86,11 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | `fizzy` | the `fizzy` CLI | Only on request; `tasks` covers tasks |
 | `wariwari` | the `wariwari` CLI | When the task matches |
 
+Other tools install their own skills next to these, and `make install` leaves them alone:
+`rex` and `vostro` (their CLIs), `yuke` (the Yuke install), `cap` and `cap-demo` (Cap),
+`fframes-video` (the `skills` CLI, which keeps `~/.agents/.skill-lock.json`) and `humanizer` (a Git
+clone in `~/.agents/skills`).
+
 To add a skill, make `skills/<name>/SKILL.md` and run `make install`.
 
 ## MCP servers
@@ -130,7 +135,7 @@ Plugins from the official marketplace: `frontend-design`, `code-simplifier`, `se
 
 ## Codex
 
-[`codex/config.toml`](codex/config.toml) holds the model (`gpt-6.2-sol`, medium effort), no
+[`codex/config.toml`](codex/config.toml) holds the model (`gpt-6.3-astra`, medium effort), no
 approvals and no sandbox, hooks, and the native MCP servers. Codex reads the skills from
 `~/.agents/skills` and the rules from `~/.codex/AGENTS.md`.
 
