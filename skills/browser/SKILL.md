@@ -1,57 +1,55 @@
 ---
 name: browser
-description: Research current public information or navigate and debug websites through the configured tools and visible browser backend.
+description: Research current public information, or navigate, use and debug websites in David's Brave through ~/bin/playwright-cli. Use for web research that search alone can't settle and for any task that needs a real browser.
 ---
 
 # Browser
 
-Use only the backend configured for the current runtime. A missing backend is a
-connection problem, not permission to launch a hidden browser or substitute a
-different controller.
+For public research, source comparison, shopping research or current facts, read
+[references/research.md](references/research.md) first. Use the browser only when search and
+extraction aren't enough: the page needs JavaScript or a login, or the task needs interaction.
 
-For public research, source comparison, shopping research, or current facts,
-read [references/research.md](references/research.md). Use the browser only
-when search and extraction are insufficient or the task requires interaction.
+To check an app you are developing, use the project's own headless Playwright (its system tests
+or screenshot script), not this browser.
 
-Across backends:
+## Drive Brave
 
-- Browser UI operations are pre-authorized inside the configured backend.
-- Each activity owns a distinct visible session or tab group. Never use David's
-  tabs, another activity's session, or a tab while a person controls it.
-- If David needs to log in or repair a page, pause browser actions, let him use
-  the owned tab, and continue only after he says it is ready. Refresh the
-  snapshot before resuming.
-- Give parallel stateful flows separate short, stable activity names.
-- Keep an activity attached after responding so David can inspect it and later
-  follow-ups can reuse its state. Detach only when David explicitly says the
-  activity is done or asks to detach it.
-- Before an irreversible external action, confirm only when the user's request
-  did not already authorize that exact action and destination.
+Use `~/bin/playwright-cli`, never a global `playwright-cli`. Each activity is its own background
+tab group in David's Brave profile:
 
-## Configured backends
+```bash
+~/bin/playwright-cli --activity=shopping attach --extension
+~/bin/playwright-cli --activity=shopping goto https://example.com
+~/bin/playwright-cli --activity=shopping snapshot
+```
 
-Resolve the backend before operating the browser, in this order:
+- Activity names are lowercase slugs of at most 40 characters. Keep one name for a flow and give
+  parallel stateful flows separate names. Attaching again reuses the live group.
+- The wrapper names the session from `CODEX_SESSION_ID` or `CLAUDE_CODE_SESSION_ID`. Other
+  harnesses set a unique `PLAYWRIGHT_CLI_SESSION` on every call: Yuke uses
+  `yuke-<current-session-id>`. Never pass `-s`/`--session` or make up a session ID.
+- Everything runs in the background, clicks and typing in inactive tabs included. Don't open a
+  window, minimize Brave or bring it to the front.
+- `~/bin/playwright-cli <command> --help` shows the syntax. The official skill's guides (tracing,
+  request mocking, storage state, running code) are in
+  [references/playwright-cli/](references/playwright-cli/); read one only when the task needs it.
+  `open`, `close`, `detach` and session flags are replaced by `attach --extension` and
+  `--activity`.
+- Take a fresh snapshot before interacting, and again after navigation, a redirect, a login or a
+  popup. Use absolute paths for uploads, scripts and saved files. Debug with `console`,
+  `requests`, `request`, `eval` and tracing in the tab, not DevTools.
+- Keep an activity attached after replying so David can look at it and a follow-up can reuse it.
+  When he says it is done, run `detach --close-tabs` for it.
 
-1. Use an inherited `DAVAFONS_BROWSER_BACKEND` when set.
-2. Otherwise, check `~/.config/playwright-cli/env` for a configured backend.
-   Read only the backend value in a subshell; never print the file or its token:
+## Boundaries
 
-   ```bash
-   bash -c 'if [[ -f "$HOME/.config/playwright-cli/env" ]]; then source "$HOME/.config/playwright-cli/env" >/dev/null 2>&1; printf "%s\n" "${DAVAFONS_BROWSER_BACKEND:-}"; fi'
-   ```
-
-3. If neither supplies a backend, a Codex session identified by
-   `CODEX_SESSION_ID` uses `brave-extension`.
-
-Pass the resolved `DAVAFONS_BROWSER_BACKEND` to each browser command when it
-was not inherited. For Yuke and other non-Codex controllers, also set a unique
-`PLAYWRIGHT_CLI_SESSION` as described in the Brave reference. Missing inherited
-variables alone do not establish that the browser is unconfigured.
-
-- For `brave-extension`, read
-  [references/brave-extension.md](references/brave-extension.md).
-- If neither `brave-extension` nor a Codex session identifies the backend,
-  stop and report that no supported backend is configured.
-
-Future backends such as Firefox must be configured explicitly. Never infer a
-backend from an installed application.
+- Browser actions inside an owned tab group need no confirmation. Before an irreversible external
+  action (a purchase, a post, a sent form), confirm unless the request already authorized that
+  exact action and destination.
+- Never use David's own tabs, another activity's tabs, or a tab while he controls it. When he needs
+  to log in or fix a page, pause, let him use the tab, and continue after he says it is ready.
+- Don't use raw CDP, Selenium, a browser MCP, AppleScript, `open -a` or a fresh Playwright
+  browser for web pages. Computer Use is only for browser chrome the extension can't reach.
+- A missing extension token or a failed attach is a setup problem to report, not a reason to use
+  another browser. `~/bin/playwright-cli doctor` checks the setup read-only.
+- Never print the extension token, the connection URL or the raw browser command line.

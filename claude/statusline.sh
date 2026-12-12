@@ -78,10 +78,11 @@ elif branch=$(git -C "$dir" --no-optional-locks symbolic-ref --short -q HEAD 2>/
 	out+="$SEP${CYAN}${I_VCS}${RESET} ${GREEN}${branch}${RESET}"
 fi
 
-# Context, measured against the autocompact window when settings.json sets
-# one for this model, since that is where the session actually compacts.
+# Context, measured against where the session compacts: the autocompact window
+# settings.json sets for this model, else 400k, where Claude Code's default
+# compacts a model with a larger window.
 if [[ -n $ctx_pct ]]; then
-	compact=$(jq -r --arg m "$model_id" '.modelSettings[$m].autoCompactWindow // empty' ~/.claude/settings.json 2>/dev/null)
+	compact=$(jq -r --arg m "$model_id" '.modelSettings[$m].autoCompactWindow // 400000' ~/.claude/settings.json 2>/dev/null)
 	if [[ -n $compact ]] && ((compact > 0 && compact < ctx_size)); then
 		ctx_size=$compact
 		ctx_pct=$((ctx_used * 100 / compact))

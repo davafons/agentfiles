@@ -5,7 +5,7 @@ description: David's playbook for making a Rails 8 / Hotwire / Importmap / Tailw
 
 # Performance pass
 
-sagyocafe went from 291 to 57 ms of blocked main thread on a phone load, its taps got 30–60%
+sagyocafe went from 291 to 57 ms of blocked main thread on a phone load, its taps got 30 to 60%
 faster, and lostcoords-ui 0.21 cut whole-page restyles by about 43%. Almost every cost was one of
 the causes below, and the apps share the stack, so check each one before profiling from scratch.
 
@@ -49,14 +49,14 @@ the causes below, and the apps share the stack, so check each one before profili
    (`#panel:not([data-collapsed]) ~ *`). sagyocafe phone TBT −19%, scroll 30 → 60 fps.
 2. **Unkeyed rules.** A rule whose rightmost compound has no class, id, element type or attribute
    (`:is(a, button)`, `:where(...) > *`, `[x] *`) is tried on every element in every restyle.
-   lostcoords-ui had 150; removing them cut whole-page restyles about 43% and made mutations 50–100x
+   lostcoords-ui had 150; removing them cut whole-page restyles about 43% and made mutations 50 to 100x
    cheaper. Find: `node scripts/unkeyed.mjs <built.css>` (run from a folder with postcss and
    postcss-selector-parser installed). Fix: plain selector lists instead of `:is()`, a class on the
    styled element, then a test that fails on a new one (lostcoords-ui `test/stylesheet_test.rb`,
    sagyocafe's `unkeyed_selector_violations` in `bin/house-rules`, which skips the kit's layers).
    The app's own CSS has them too: sagyocafe had 25 plus a root `:has()` (base copies of
    `:is(h1…)`, `[data-theme-switching] *`, `divide-y`, `#panel ~ *`); keying them cut whole-page
-   recalcs 4–11% and selector match attempts 12–19%. `[x] *` that only matters briefly (a theme
+   recalcs 4 to 11% and selector match attempts 12 to 19%. `[x] *` that only matters briefly (a theme
    switch) can live in a stylesheet the script adds and removes around it.
 3. **Tailwind group variants on big containers.** `group-data-collapsed/panel:` compiles to
    `:is(:where(.group)[data-collapsed] *)`, which restyled all 2,600 list elements on each fold.
@@ -116,7 +116,7 @@ the causes below, and the apps share the stack, so check each one before profili
     MapLibre's API moves).
 17. **Before blaming fonts, block them.** With every woff2 blocked, sagyocafe's FCP didn't move:
     its paint waited on render-blocking CSS plus one style/layout pass over the DOM. Laying out
-    Japanese text in a new weight the first time costs 150–200 ms on a phone whatever the app does.
+    Japanese text in a new weight the first time costs 150 to 200 ms on a phone whatever the app does.
 
 ## Also learned
 

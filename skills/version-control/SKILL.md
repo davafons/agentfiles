@@ -1,6 +1,6 @@
 ---
 name: version-control
-description: "jj and Git workflow: start a task workspace off local main, describe, split, squash, rebase, resolve conflicts, land on main, push through bookmarks, recover with the op log, and clean up workspaces. Use before changing history, landing, pushing or cleaning up in any repository."
+description: "jj and Git workflow: start a task workspace off local main, describe, split the working copy into feature commits, squash, rebase, resolve conflicts, land on main, push through bookmarks, recover with the op log, and clean up workspaces. Use before changing history, landing, pushing or cleaning up in any repository, and when asked to split or organize changes into commits."
 ---
 
 # Version control
@@ -18,7 +18,7 @@ The always-on rules in `~/.agents/AGENTS.md` still apply: jj in repositories wit
 3. Rebase only the task's changes onto the current local `main`. Check the
    resulting diff and resolve any conflicts. Advance local `main` to include
    the finished changes without pulling in unrelated work. Verify that `main`
-   contains the intended changes. Do not push or deploy without explicit approval.
+   contains the intended changes.
 4. Once the change is on `main`, stop any task preview. Unregister the temporary
    workspace with `jj workspace forget <name>` from a different workspace and
    remove its directory. In Git, use `git worktree remove <path>`. Check for
@@ -26,7 +26,7 @@ The always-on rules in `~/.agents/AGENTS.md` still apply: jj in repositories wit
 5. Delete task-only bookmarks or branches that no longer hold unlanded changes.
    Remove empty, unused workspaces or worktrees owned by the task even if there
    was nothing to land. Verify that the registrations, directories, and temporary
-   bookmarks or branches are gone. Leave other sessions' work alone.
+   bookmarks or branches are gone.
 
 ## Work with jj changes
 
@@ -74,6 +74,19 @@ The always-on rules in `~/.agents/AGENTS.md` still apply: jj in repositories wit
   Use `jj converge -r '<revset>' --no-interactive` only for owned divergence.
   It may leave divergence unresolved or introduce file conflicts, so inspect
   the result even when the command succeeds.
+
+## Split the working copy into commits
+
+When asked to split or organize the changes in `@`, group them by file into a few commits by
+feature or area, each with its source, tests and docs. Nothing needs to pass between commits, so
+run no checks, and don't push or set bookmarks.
+
+1. List the changed files with `jj diff -r @ --name-only`.
+2. For each group but the last, run `jj split -m "<Area>: <summary>" <path>...`. Always pass paths,
+   so the split doesn't open an editor; a directory matches everything under it. The rest stays in
+   the new `@`.
+3. Describe what remains: `jj describe -m "<summary>"`.
+4. Show the stack: `jj log -r 'trunk()::@'`. Every changed file lands in exactly one commit.
 
 ## Publish through bookmarks
 

@@ -14,7 +14,7 @@ This is the process that worked for Shirabe in December 2026. There were two rou
   - What must stay recognisable (search position, layout muscle memory)?
   - Which products or sibling projects to borrow from?
   - Which locales and markets matter?
-- Mockups come before any app code. They live in the scratchpad, outside the repo, so they never conflict with other agents working on the app. That means the design work can run in parallel with everything else.
+- Mockups come before any app code. They live in the scratchpad, outside the repo, so they never conflict with other agents working on the app and the design work can run in parallel with everything else.
 - If the product uses David's UI gem (lostcoords-ui) and it's behind, upgrade it in the app as a separate stream first.
 
 ## 1. References (design agent, Opus at high effort)
@@ -96,7 +96,7 @@ This is the process that worked for Shirabe in December 2026. There were two rou
 7. **Performance budget.** Blur, layered shadows and `view-transition-name` are slow in the GPU-less WebKit that CI runs.
    - At Shirabe, a transition name on the glass header cost 3.9s per navigation, and the facelift's shadows pushed the WebKit smoke test from 2.8s to about 4.5s against a 5s limit.
    - Keep blur on navigation only, and measure locally in Docker with Linux WebKit before pushing.
-8. The integrator waits for an explicit "ready to integrate" message. An idle notification doesn't mean the work is done, and touching a stack while its agent is still working caused divergence. Then run the checks. Push to staging only with explicit approval.
+8. The integrator waits for an explicit "ready to integrate" message. An idle notification doesn't mean the work is done, and touching a stack while its agent is still working caused divergence. Then run the checks.
 
 ## Orchestration
 

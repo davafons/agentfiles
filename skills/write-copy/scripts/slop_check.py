@@ -1,6 +1,7 @@
+import argparse
 import difflib, re, sys
 
-# Rules: ~/.claude/skills/write-copy/references/voice.md.
+# Rules: <skill>/references/voice.md.
 # Usage: slop_check.py [--copy] [--lang es] [--final] [--extra patterns.txt] FILE...
 #        slop_check.py [--copy] [--lang es] [--extra patterns.txt] --compare OLD NEW
 # --copy: listings, descriptions and bios (stricter). --lang es: Spanish checks when the path doesn't say es.
@@ -404,12 +405,19 @@ def comp(ps, flags=re.I | re.M):
     return [re.compile(p, flags) for p in ps]
 
 
-args = sys.argv[1:]
-copy_mode = "--copy" in args
-final_mode = "--final" in args
-force_es = "--lang" in args and args[args.index("--lang") + 1] == "es"
-extras = [args[i + 1] for i, a in enumerate(args) if a == "--extra"]
-files = [a for i, a in enumerate(args) if not a.startswith("--") and not (i and args[i - 1] in ("--lang", "--extra"))]
+parser = argparse.ArgumentParser(description="Check copy against the shared voice guide.")
+parser.add_argument("--copy", action="store_true", help="apply stricter short-copy checks")
+parser.add_argument("--final", action="store_true", help="reject unfinished placeholders")
+parser.add_argument("--lang", choices=["es"], help="enable Spanish checks regardless of filename")
+parser.add_argument("--extra", action="append", default=[], metavar="PATTERNS")
+parser.add_argument("--compare", nargs=2, metavar=("OLD", "NEW"))
+parser.add_argument("files", nargs="*")
+args = parser.parse_args()
+if bool(args.files) == bool(args.compare):
+    parser.error("provide files or --compare OLD NEW")
+copy_mode, final_mode = args.copy, args.final
+force_es = args.lang == "es"
+extras, files = args.extra, args.files
 TIERS = {"fail": ALWAYS, "case": ALWAYS_CASE_SENSITIVE, "copy": COPY, "es": ALWAYS_ES, "warn": WARN, "style": WARN_STYLE}
 for x in extras:
     for raw in open(x, encoding="utf-8"):
@@ -490,7 +498,8 @@ def facts(text):
     """Numbers, amounts, URLs and quoted or backticked words: what an edit must keep."""
     urls = re.findall(r"https?://[^\s)>\]」]+", text)
     bare = re.sub(r"https?://[^\s)>\]」]+", " ", text)
-    nums = re.findall(r"[¥￥$€]\s?\d[\d,.]*\d|[¥￥$€]\s?\d|\d[\d,.]*\d\s?(?:€|円)|\d\s?(?:€|円)|(?<![\w.,])\d+(?:[.,]\d+)*", bare)
+    # Japanese particles can directly precede a number, as in を15分.
+    nums = re.findall(r"[¥￥$€]\s?\d[\d,.]*\d|[¥￥$€]\s?\d|\d[\d,.]*\d\s?(?:€|円)|\d\s?(?:€|円)|(?<![A-Za-z_\d.,])\d+(?:[.,]\d+)*", bare)
     quoted = re.findall(r"`([^`\n]+)`|\"([^\"\n]+)\"|「([^」\n]+)」|«([^»\n]+)»", bare)
     return {"url": set(u.rstrip(".,;:!?") for u in urls), "number": set(nums), "quoted": {next(q for q in g if q) for g in quoted}}
 
@@ -519,9 +528,8 @@ def compare(old, new):
     sys.exit(1 if lost or added else 0)
 
 
-if "--compare" in args:
-    k = args.index("--compare")
-    compare(args[k + 1], args[k + 2])
+if args.compare:
+    compare(*args.compare)
 
 fails = warns = 0
 for f in files:

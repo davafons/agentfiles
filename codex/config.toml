@@ -2,8 +2,8 @@
 # app versions, UI state), so this file is not linked: `make doctor` reports each value here that
 # differs there. Apply a difference with `codex mcp add` or by editing ~/.codex/config.toml.
 #
-# MCP servers that every harness shares are in mcp/mcporter.json and are reached through the
-# mcporter skill. Only servers that need a native connection are listed here.
+# Codex registers no MCP server: every server is in mcp/mcporter.json and loads on demand through
+# the mcporter skill, so no tool definitions sit in every session.
 
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
@@ -12,18 +12,3 @@ model_reasoning_effort = "medium"
 
 [features]
 hooks = true
-
-[mcp_servers.openaiDeveloperDocs]
-url = "https://developers.openai.com/mcp"
-
-[mcp_servers.blender]
-command = "blender-mcp"
-
-[mcp_servers.freecad]
-command = "uvx"
-args = ["freecad-mcp"]
-startup_timeout_sec = 120.0
-
-[mcp_servers.xcode]
-command = "xcrun"
-args = ["mcpbridge"]

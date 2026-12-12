@@ -24,11 +24,6 @@ if [[ -f "$ENV_FILE" ]]; then
   set +a
 fi
 
-: "${DAVAFONS_BROWSER_BACKEND:=brave-extension}"
-if [[ "$DAVAFONS_BROWSER_BACKEND" != "brave-extension" ]]; then
-  echo "playwright-cli: backend '$DAVAFONS_BROWSER_BACKEND' is not supported by the Brave adapter" >&2
-  exit 64
-fi
 if [[ -z "${PLAYWRIGHT_MCP_EXTENSION_TOKEN:-}" ]]; then
   echo "playwright-cli: missing PLAYWRIGHT_MCP_EXTENSION_TOKEN; copy it from the Playwright Extension status page into ${ENV_FILE}" >&2
   exit 1

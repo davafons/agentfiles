@@ -1,10 +1,10 @@
 # Voice: copy that doesn't read as AI-written
 
-The general rules for any product's copy in English, Japanese and Spain Spanish: listings, descriptions, bios, press releases, blog posts, articles, emails. Built on 2026-11-29 from David's own flags and seven anti-AI-writing sources, then reviewed by Fable (sources in `~/workspace/wariwari-seo/research/`). Extended the same day with ideas from the anti-slop skills on GitHub (see Sources).
+The general rules for any product's copy in English, Japanese and Spain Spanish: listings, descriptions, bios, press releases, blog posts, articles, emails. Built on 2026-11-29 from David's own flags and seven anti-AI-writing sources, then reviewed by Fable (sources in `~/workspace/wariwari/seo/research/`). Extended the same day with ideas from the anti-slop skills on GitHub (see Sources).
 
-Rules marked **[D]** are David's own. The project's voice file adds product rules (claims, must-mention features, approved lines) and wins where the two disagree. Facts come only from the project's brand file. Examples come from wariwari, a bill-splitting app. They show the pattern, not rules for other products.
+Rules marked **[D]** are David's own. The project's voice file adds product rules (claims, must-mention features, approved lines) and wins where the two disagree. Verify facts against the project's brand file, dated sources or details David explicitly supplied. Examples come from wariwari, a bill-splitting app. They show the pattern, not rules for other products.
 
-Run `python3 -I ~/.claude/skills/write-copy/scripts/slop_check.py <file>`, adding `--copy` for listings, descriptions and bios. Checks marked *(checked)* are in the script. Some checks are house style rather than signs of AI (spacing, sentence length, まとめ headings): they keep our copy consistent, and they say nothing about who wrote someone else's text.
+Run `python3 -I <skill>/scripts/slop_check.py <file>`, adding `--copy` for listings, descriptions and bios. Checks marked *(checked)* are in the script. Some checks are house style rather than signs of AI (spacing, sentence length, まとめ headings): they keep our copy consistent, and they say nothing about who wrote someone else's text.
 
 ## The test [D]
 
@@ -211,7 +211,7 @@ The approved line also uses "and it". What changed is the lead-in ("Just… as y
 - Bad: `Please note that the rate is fixed once the expense is saved.`
 - Better: "The rate is fixed once the expense is saved."
 
-**E15. Don't tell readers how easy it is.** No `simply`, `it's that easy`, `super simple`, `obviously`, `of course`. If it's easy, the steps show it. "Just" stays, limited by U14 (it's in David's approved line). *(checked)*
+**E15. Don't tell readers how easy it is.** No `simply`, `it's that easy`, `super simple`, `obviously`, `of course`. If it's easy, the steps show it. "Just" stays, limited by U14 (it's in David's approved line). The checker catches selected verbs after `simply`. Review the rest by hand.
 - Bad: `Simply share the link. It's that easy!`
 - Better: "Share the link, and friends add what they paid."
 

@@ -44,16 +44,16 @@ All of it runs from a scratch folder. Keep the masters somewhere durable, such a
      - feathers the cut with a 0.8px blur.
    - **Check for halos** with `scripts/checkbg.sh`: flatten on white and on #0d0d0d at 4x. A halo or fringe means the key failed.
    - `key.sh` (an ImageMagick floodfill with fuzz, not saved) was enough for flat-colour styles like woodblock and sumi-e. Oil's soft edges need chroma.py.
-   - **For a blend into a solid page colour, skip keying:** prompt the bottom 15–25% as one flat colour, then set it to the exact token hex in post, so the seam is invisible.
+   - **For a blend into a solid page colour, skip keying:** prompt the bottom 15 to 25% as one flat colour, then set it to the exact token hex in post, so the seam is invisible.
 5. **Export:** `scripts/export.sh src.png name`.
    - Lanczos up to 2400w, then WebP and AVIF with a quality ladder that steps down until each is under ~250 KB, plus a 1200w WebP.
-   - No PNG fallback: textured 2400px PNGs come out at 1.5–2.4 MB, so WebP is the fallback for AVIF.
+   - No PNG fallback: textured 2400px PNGs come out at 1.5 to 2.4 MB, so WebP is the fallback for AVIF.
    - Results: the light AVIF was 139 KB and the WebP 194 KB; dark was 105 and 134 KB.
    - `scripts/finalize.sh` crops to a common height first.
 6. **Phone crop:** `scripts/phonecrop.py`.
    - A separate art-directed 3:4 crop at 1200x1600 of the side with the focal point (the temple), not a downscale.
    - It pads transparent rows on top, so the focal point lands under the search box.
-   - Its own top fade is baked into the alpha. Phone files came out at 52–65 KB.
+   - Its own top fade is baked into the alpha. Phone files came out at 52 to 65 KB.
 7. **Place it:** see `scripts/placement.css` and `scripts/hero-art.html`.
    - Two `<picture>` elements, one per theme, each with a `media="(max-width: 639px)"` source for the phone crop. Both are `loading="lazy"`, so the hidden theme is never downloaded; an edge-cached page can't choose the theme on the server.
    - `.hero-art` is `position: absolute`, `z-index: -1`, `pointer-events: none`, anchored to the bottom (`object-position: 90% 100%` keeps the temple at tablet widths).

@@ -10,14 +10,50 @@ of the machine is in [dotfiles](https://github.com/davafons/dotfiles).
 git clone git@github.com:davafons/agentfiles ~/workspace/agentfiles
 cd ~/workspace/agentfiles
 jj git init --colocate
+make deps       # the Homebrew tools in the Brewfile (Mac)
 make install    # link this machine's profile into the home folder
-make sync       # install the skills that hey, fizzy and wariwari ship
-make doctor     # report anything that differs from the repository
+make sync       # install the skill the wariwari CLI ships
+make doctor     # name everything still missing or different
 ```
 
 `make install` links each file of the profile and removes the links to files the repository no
 longer has. It never replaces a file or a link that isn't its own: it names it and goes on.
 `make check` runs the tests and lints.
+
+## Dependencies
+
+`make doctor` checks each of these for the parts the profile installs, and prints how to install a
+missing one. The list lives in `DEPENDENCIES` in `bin/agentfiles`.
+
+| Part | Needs | From |
+|---|---|---|
+| claude | `claude`, `jq` | Claude Code's installer; Brewfile |
+| codex | `codex` | Codex's installer |
+| yuke | `yuke` | `bash tools/install.sh` in `~/workspace/yuke` |
+| skills | `himalaya`, `gcalcli`, `rg`, `jj` | Brewfile |
+| skills | `wariwari` | `~/workspace/wariwari-cli` |
+| mcp | `npx`, `uvx` | Brewfile (`node`, `uv`) |
+| mcp | `mcporter` | `npm install -g --prefix ~/.local mcporter` |
+| mcp | `mcp-victoriametrics`, `mcp-victorialogs` | `go install` from VictoriaMetrics, into `~/.local/bin` |
+| bin | `node`, `npm` | Brewfile |
+
+On a Mac, `make doctor` also checks:
+
+- **Keychain items:** the MCP launchers read their credentials from the Keychain items listed
+  under [MCP servers](#mcp-servers).
+- **Browser:** the `browser` skill drives Brave through the Playwright extension. Install Brave
+  (in the Brewfile) and the extension, then put the token from the extension's status page in
+  `~/.config/playwright-cli/env` as `PLAYWRIGHT_MCP_EXTENSION_TOKEN=...`. On first use,
+  `playwright-cli` installs its pinned Playwright into `~/.local/share/playwright-cli`.
+
+Other services the skills use but `make doctor` can't check:
+
+- the Obsidian vault in `~/Documents/Archivum` (notes, tasks);
+- the Zoho login in `~/.config/himalaya/config.toml` (mail);
+- the Google login of `gcalcli init` (calendar);
+- `mcporter auth mobbin` (the mobbin server).
+
+The `browser` skill and `playwright-cli` work only on a Mac.
 
 ## Layout
 
@@ -64,7 +100,7 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 
 | Skill | Use it for |
 |---|---|
-| `browser` | Research the web and drive websites in David's Brave, through `playwright-cli` |
+| `browser` | Research the web and use websites in David's Brave, through `playwright-cli` |
 | `calendar` | Appointments, time blocks and routines in Google Calendar |
 | `mail` | Mail and drafts in Zoho Mail, through the himalaya CLI |
 | `mcporter` | Reach the MCP servers below on demand |
@@ -75,29 +111,24 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | `product-research` | Competitors, search demand, name and domain for a new product idea |
 | `redesign` | Redesign a web product: references, three HTML mockups, then a staged build |
 | `write-copy` | Write or review copy in English, Japanese or Spanish so it doesn't read as AI-written |
-| `version-control` | The jj and Git workflow: task workspaces, landing on main, pushing, recovery |
-| `split-revset` | Split the jj working copy into commits grouped by feature |
+| `version-control` | The jj and Git workflow: task workspaces, splitting changes into commits, landing on main, pushing, recovery |
 
-`make sync` adds the skills that these CLIs ship, into `~/.agents/skills` only:
-
-| Skill | From | Loads |
-|---|---|---|
-| `hey` | the `hey` CLI | Only on request; `mail` covers mail |
-| `fizzy` | the `fizzy` CLI | Only on request; `tasks` covers tasks |
-| `wariwari` | the `wariwari` CLI | When the task matches |
+`make sync` installs the skill the `wariwari` CLI ships into `~/.agents/skills`.
 
 Other tools install their own skills next to these, and `make install` leaves them alone:
 `rex` and `vostro` (their CLIs), `yuke` (the Yuke install), `cap` and `cap-demo` (Cap),
 `fframes-video` (the `skills` CLI, which keeps `~/.agents/.skill-lock.json`) and `humanizer` (a Git
 clone in `~/.agents/skills`).
 
+`write-copy` ships as a standalone snapshot. Edit `lostcoords-seo/.agents/skills/write-copy` and run `bin/sync-write-copy` from that repository. Use `--check` to compare without writing. The installed skill works without a sibling checkout.
+
 To add a skill, make `skills/<name>/SKILL.md` and run `make install`.
 
 ## MCP servers
 
-The servers are in [`mcp/mcporter.json`](mcp/mcporter.json). No harness registers them, so none
-of their tool definitions load into a session: the `mcporter` skill calls them with the
-`mcporter` CLI when a task needs one (`mcporter list <server>` shows its tools).
+The servers are in [`mcp/mcporter.json`](mcp/mcporter.json). No harness registers them, because a
+registered server's tool definitions would load into every session: the `mcporter` skill calls
+them with the `mcporter` CLI when a task needs one (`mcporter list <server>` shows its tools).
 `make doctor` fails when a server is also registered in Codex or Claude Code, or when a secret is
 written into the manifest.
 
@@ -116,8 +147,7 @@ written into the manifest.
 Save a Keychain item with `security add-generic-password -a "$USER" -s <item> -w`. On Linux, save
 the Karakeep key to `~/.config/karakeep/api-key` with mode 600.
 
-Codex also connects natively to the servers in [`codex/config.toml`](codex/config.toml):
-OpenAI's developer docs, Blender, FreeCAD and Xcode.
+To add a server, put it in `mcp/mcporter.json` and add a row to the `mcporter` skill.
 
 ## Claude Code
 
@@ -126,17 +156,20 @@ OpenAI's developer docs, Blender, FreeCAD and Xcode.
 - runs without permission prompts and with no attribution in commits or pull requests;
 - turns off claude.ai connectors and synced claude.ai skills;
 - runs subagents without an explicit model on Sonnet;
-- compacts Opus 5.5 at 200k tokens and Fable 5.2 at 300k;
+- runs Opus 5.5 at high effort (its default is medium);
+- leaves compaction at the default, which compacts a 1M-window model near 400k tokens, the same
+  point as Yuke;
 - reports each new session to Rex, and shows the model, folder, jj change, context and limits in
   the status line ([`claude/statusline.sh`](claude/statusline.sh)).
 
-Plugins from the official marketplace: `frontend-design`, `code-simplifier`, `security-guidance`,
-`claude-md-management`, `claude-code-setup`, `ruby-lsp` and `swift-lsp`.
+Plugins from the official marketplace: `frontend-design` (its skill), `security-guidance` (a hook
+that warns about risky edits), and `ruby-lsp` and `swift-lsp` (code intelligence for the Rails and
+Swift projects).
 
 ## Codex
 
 [`codex/config.toml`](codex/config.toml) holds the model (`gpt-6.3-astra`, medium effort), no
-approvals and no sandbox, hooks, and the native MCP servers. Codex reads the skills from
+approvals and no sandbox, and hooks. Codex reads the skills from
 `~/.agents/skills` and the rules from `~/.codex/AGENTS.md`.
 
 ## Yuke

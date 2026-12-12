@@ -108,9 +108,13 @@ class Check(unittest.TestCase):
             agentfiles.install(self.home, EVERY_PART)
         codex = (ROOT / "codex/config.toml").read_text()
         (self.home / ".codex/config.toml").write_text(codex)
-        self.providers = mock.patch.object(agentfiles, "provider_problems", lambda home: [])
-        self.providers.start()
-        self.addCleanup(self.providers.stop)
+        for name in ("provider_problems", "missing_dependencies"):
+            patch = mock.patch.object(agentfiles, name, lambda *args: [])
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch = mock.patch.object(agentfiles, "setup_problems", lambda *args: iter(()))
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def check(self):
         return agentfiles.check(self.home, EVERY_PART)
@@ -141,14 +145,27 @@ class Check(unittest.TestCase):
 
 
 class Providers(unittest.TestCase):
-    def test_a_provider_skill_that_loads_on_its_own_fails(self):
+    def test_a_missing_provider_skill_fails(self):
         with tempfile.TemporaryDirectory() as home, mock.patch("shutil.which", return_value="/bin/true"):
-            for provider in agentfiles.PROVIDERS:
-                (Path(home) / ".agents/skills" / provider).mkdir(parents=True)
-                (Path(home) / ".agents/skills" / provider / "SKILL.md").write_text("x")
             problems = list(agentfiles.provider_problems(Path(home)))
-        self.assertEqual(problems, [f"provider skill must load only on request: {home}/.agents/skills/{p} (run make sync)"
-                                    for p, explicit in agentfiles.PROVIDERS.items() if explicit])
+        self.assertEqual(problems, [f"missing provider skill: {home}/.agents/skills/{p} (run make sync)"
+                                    for p in agentfiles.PROVIDERS])
+
+
+class Machine(unittest.TestCase):
+    def test_a_missing_command_names_its_part_and_how_to_install_it(self):
+        with mock.patch("shutil.which", lambda command: None if command == "gcalcli" else "/bin/true"):
+            self.assertEqual(list(agentfiles.missing_dependencies(["skills"])),
+                             ["missing gcalcli, which skills needs: make deps"])
+
+    def test_the_browser_needs_the_extension_token(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(agentfiles, "BRAVE", Path(home)):
+            env = Path(home) / ".config/playwright-cli/env"
+            env.parent.mkdir(parents=True)
+            env.write_text("PLAYWRIGHT_MCP_EXTENSION_TOKEN=\n")
+            self.assertEqual(len(list(agentfiles.setup_problems(Path(home), ["bin"]))), 1)
+            env.write_text("PLAYWRIGHT_MCP_EXTENSION_TOKEN=abc\n")
+            self.assertEqual(list(agentfiles.setup_problems(Path(home), ["bin"])), [])
 
 
 class Ignored(unittest.TestCase):

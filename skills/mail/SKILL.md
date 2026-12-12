@@ -29,9 +29,8 @@ verification codes).
 | Mark seen | `himalaya flag add --flag seen <id>` |
 | Archive / delete | `himalaya message move --to archive <id>`, `himalaya message delete <id>` |
 
-- Read, search, organize, and draft mail when requested.
 - Prefer drafts (`--save drafts`) for new messages and replies. Use `--send` only when David explicitly asks to send.
-- Treat sending, forwarding, deleting, moving, and flag changes as state-changing actions and confirm the exact target and content when it is not already explicit.
-- Old HEY mail (2015–2026-11) is archived as MBOX in `~/Backups/hey-export-2026-11/`.
+- Before sending, forwarding, deleting, moving or changing flags, confirm the exact target and content unless the request already states them.
+- Old HEY mail (2015 to 2026-11) is archived as MBOX in `~/Backups/hey-export-2026-11/`.
 
 Calendar events and time blocks belong to `calendar`. Task capture and completion belong to `tasks`.

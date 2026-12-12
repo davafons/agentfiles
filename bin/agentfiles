@@ -3,7 +3,7 @@
 
   agentfiles install [--profile NAME]   link the profile's parts, remove links to what is gone
   agentfiles check [--profile NAME]     report what differs from the repository
-  agentfiles sync                       refresh the skills that hey, fizzy and wariwari ship
+  agentfiles sync                       refresh the skills that CLIs such as wariwari ship
   agentfiles status                     show the versions of those CLIs
 
 Each part of the repository maps to the paths an agent reads. A profile names the parts a machine
@@ -36,9 +36,24 @@ MANAGED = [".agents", ".agents/skills", ".claude", ".claude/skills", ".claude/ag
 # Codex, Yuke and Grok read ~/.agents/skills; Claude Code reads only ~/.claude/skills.
 SKILL_DIRS = [".agents/skills", ".claude/skills"]
 FOLDER_PARENTS = {*SKILL_DIRS, ".config/yuke/plugins"}
-# CLIs that ship their own skill. hey and fizzy back the mail and tasks facades, so their manuals
-# load only when a facade or the user asks for them.
-PROVIDERS = {"hey": True, "fizzy": True, "wariwari": False}
+# CLIs that ship their own skill, which sync installs into ~/.agents/skills.
+PROVIDERS = ["wariwari"]
+# The commands each part needs, and how to install one that is missing. `make deps` installs the
+# Homebrew ones from the Brewfile.
+DEPENDENCIES = {
+    "claude": {"claude": "curl -fsSL https://claude.ai/install.sh | bash", "jq": "make deps"},
+    "codex": {"codex": "install Codex from https://developers.openai.com/codex"},
+    "yuke": {"yuke": "bash tools/install.sh in ~/workspace/yuke"},
+    "skills": {"himalaya": "make deps", "gcalcli": "make deps", "rg": "make deps", "jj": "make deps",
+               "wariwari": "link ~/workspace/wariwari-cli/bin/wariwari into PATH"},
+    "mcp": {"mcporter": "npm install -g --prefix ~/.local mcporter", "npx": "make deps", "uvx": "make deps",
+            "mcp-victoriametrics": "GOBIN=~/.local/bin go install "
+                                   "github.com/VictoriaMetrics/mcp-victoriametrics/cmd/mcp-victoriametrics@latest",
+            "mcp-victorialogs": "GOBIN=~/.local/bin go install "
+                                "github.com/VictoriaMetrics/mcp-victorialogs/cmd/mcp-victorialogs@latest"},
+    "bin": {"node": "make deps", "npm": "make deps"},
+}
+BRAVE = Path("/Applications/Brave Browser.app")
 SECRET_NAME = re.compile(r"token|secret|password|api[_-]?key|authorization", re.IGNORECASE)
 INDIRECT = re.compile(r"^(\$\{[^}]+\}|\$env:\w+|)$")  # ${VAR}, $env:VAR or nothing
 
@@ -164,7 +179,35 @@ def check(home, parts):
         failures += differences(tomllib.loads((ROOT / "codex/config.toml").read_text()), codex)
     if "skills" in parts:
         failures += provider_problems(home)
+    failures += missing_dependencies(parts)
+    if sys.platform == "darwin":
+        failures += setup_problems(home, parts)
     return failures
+
+
+def missing_dependencies(parts):
+    for part in parts:
+        for command, install in DEPENDENCIES.get(part, {}).items():
+            if shutil.which(command) is None:
+                yield f"missing {command}, which {part} needs: {install}"
+
+
+def setup_problems(home, parts):
+    """What the Mac needs besides commands: the launchers' Keychain items and the browser setup."""
+    if "mcp" in parts:
+        for launcher in sorted((ROOT / "mcp").glob("*-mcp")):
+            for item in re.findall(r'keychain_service="([^"]+)"', launcher.read_text()):
+                found = subprocess.run(["security", "find-generic-password", "-a", os.environ.get("USER", ""),
+                                        "-s", item], capture_output=True).returncode == 0
+                if not found:
+                    yield f"missing Keychain item {item} for {launcher.name}: security add-generic-password -a \"$USER\" -s {item} -w"
+    if "bin" in parts:
+        if not BRAVE.is_dir():
+            yield f"missing {BRAVE}, the browser playwright-cli drives"
+        env = home / ".config/playwright-cli/env"
+        if not re.search(r"^PLAYWRIGHT_MCP_EXTENSION_TOKEN=.", env.read_text() if env.is_file() else "", re.M):
+            yield (f"missing PLAYWRIGHT_MCP_EXTENSION_TOKEN in {env}: install the Playwright extension in Brave "
+                   "and copy the token from its status page")
 
 
 def written_secrets(servers):
@@ -185,23 +228,17 @@ def differences(want, have, prefix=""):
 
 
 def provider_problems(home):
-    for provider, explicit in PROVIDERS.items():
+    for provider in PROVIDERS:
         skill = home / ".agents/skills" / provider
         if shutil.which(provider) is None:
             yield f"missing CLI: {provider}"
         elif not (skill / "SKILL.md").is_file():
             yield f"missing provider skill: {skill} (run make sync)"
-        elif explicit and "allow_implicit_invocation: false" not in read(skill / "agents/openai.yaml"):
-            yield f"provider skill must load only on request: {skill} (run make sync)"
-
-
-def read(path):
-    return path.read_text() if path.is_file() else ""
 
 
 def sync(home):
     """Install each provider's skill into a scratch home, then swap it into ~/.agents/skills."""
-    for provider, explicit in PROVIDERS.items():
+    for provider in PROVIDERS:
         if shutil.which(provider) is None:
             print(f"agentfiles: {provider} is not installed", file=sys.stderr)
             return 1
@@ -212,9 +249,6 @@ def sync(home):
             if result.returncode or not (source / "SKILL.md").is_file():
                 print(f"agentfiles: '{provider} skill install' failed: {result.stderr.strip()}", file=sys.stderr)
                 return 1
-            if explicit:
-                (source / "agents").mkdir(exist_ok=True)
-                (source / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
             destination = home / ".agents/skills" / provider
             if destination.exists() or destination.is_symlink():
                 remove(destination)
