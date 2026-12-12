@@ -56,6 +56,7 @@
       "ref": "yuke-codex-credit-balance"
     },
     "./plugins/dashboard",
+    "./plugins/models",
     "./plugins/shell",
     {"git":"git@github.com:lostcoords/vostro.git","folder":"yuke"},
     {"git":"https://github.com/xyaman/dotfiles","folder":"yuke/.config/yuke/plugins/handoff"}

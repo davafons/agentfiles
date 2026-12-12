@@ -53,13 +53,13 @@ The `browser` skill and `playwright-cli` work only on a Mac.
 
 | Folder | Installs to | What it is |
 |---|---|---|
-| `rules/AGENTS.md` | `~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` | The rules every agent loads in every session |
+| `rules/AGENTS.md` | `~/.agents/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md` | Shared rules for Yuke, Claude Code, Codex, and Antigravity CLI |
 | `skills/` | `~/.agents/skills/`, `~/.claude/skills/` | The skills, one folder each |
 | `claude/` | `~/.claude/` | Claude Code `settings.json` and the status line |
 | `codex/config.toml` | not linked | The Codex settings this repository owns; `make doctor` compares them with `~/.codex/config.toml`, which Codex rewrites |
 | `yuke/` | `~/.config/yuke/` | Yuke's plugins, providers, system prompt and local plugins |
 | `mcp/` | `~/.mcporter/mcporter.json`, `~/bin/` | The MCP servers, the launchers that start them, and `mcp-credential`, which reads a launcher's credential |
-| `bin/` | `~/bin/` | `agentfiles`, `agent-usage` and `playwright-cli` |
+| `bin/` | `~/bin/` | `agentfiles`, `ccusage` and `playwright-cli` |
 | `tests/` | not linked | `make check` |
 
 The profile picks the folders a machine installs. The profiles are in `bin/agentfiles`:
@@ -155,7 +155,7 @@ Swift projects).
 
 ## Codex
 
-[`codex/config.toml`](codex/config.toml) holds the model (`gpt-6.3-astra`, medium effort), no
+[`codex/config.toml`](codex/config.toml) holds the model (`gpt-6.2-sol`, medium effort), no
 approvals and no sandbox, and hooks. Codex reads the skills from
 `~/.agents/skills` and the rules from `~/.codex/AGENTS.md`.
 
@@ -167,8 +167,9 @@ plugins, and `plugins.lock` pins the Git ones; after changing the lock, run
 
 | Plugin | From | Does |
 |---|---|---|
-| `profile-prompt` | `yuke/plugins` | Replaces the base prompt with [`yuke/SYSTEM.md`](yuke/SYSTEM.md) |
+| `profile-prompt` | `yuke/plugins` | Loads [`yuke/SYSTEM.md`](yuke/SYSTEM.md) and provides the on-demand `model_catalog` tool |
 | `dashboard` | `yuke/plugins` | The start screen and its one-key menu |
+| `models` | `yuke/plugins` | `/model` or `ctrl+k m`: favorites, recent models, and numbered picks |
 | `questions` | `yuke/plugins` | Questions from the agent that wait for `/questions` |
 | `speed` | `yuke/plugins` | Output tokens per second in the status bar |
 | `shell` | `yuke/plugins` | `!command` runs a command and saves its output without a model turn |
@@ -177,15 +178,54 @@ plugins, and `plugins.lock` pins the Git ones; after changing the lock, run
 | `usage` | davafons/xyaman-dotfiles | `/usage`, with Codex credit balances |
 | `vostro` | lostcoords/vostro | Issues and memory |
 
+In `/model`, press `ctrl+f` to pin or unpin the highlighted model. Press `1`–`9` to pick a
+numbered row, or type to search and press Enter. Press Esc from reasoning to return to your
+search. `/models` also opens this picker. Use `/model-default` to set the default for new chats
+with the built-in picker.
+
 [`yuke/providers.json`](yuke/providers.json) has two providers: `claude-bridge` (Opus, Sonnet,
 Haiku and Fable through the Claude Bridge app on `127.0.0.1:4123`) and `openai-codex`. Yuke
 compacts at 400k tokens (`bundled.compaction.maxContextTokens`): the bridge models have a 1M
 window, and each call reads the whole context again.
+
+[`yuke/SYSTEM.md`](yuke/SYSTEM.md) assigns work by scope, how easily it can be verified, and
+the consequences of an error. The starting policy keeps one owner, delegates substantial
+read-only scouting to fast models, and uses an independent frontier review for high-risk
+changes when available. It follows the role-based approach in
+[Poteto's P-Stack](https://github.com/cursor/plugins/blob/main/pstack/README.md) and the
+bounded delegation guidance in [Osmani's CodeCon talk](https://talks.addy.ie/oreilly-codecon-march-2026/).
+
+`model_catalog` shows ready model IDs, supported input types and tools, reasoning levels, and guidance
+for the models in this workflow. `/subagents:models` controls which model and effort combinations Yuke
+can actually delegate to. Ask Yuke to choose a suitable delegate by role when the task benefits from one.
+On the personal Mac, Yuke remembers Sol high for the main session, and Sonnet medium is the delegate
+fallback. The delegate menu also includes Haiku default and Luna high for scouting, Sol medium for
+bounded work, and Opus high and Astra high for harder reasoning. Yuke stores model-menu choices locally.
+
+## Choosing a model
+
+Start with what would make you trust the result. Use the everyday model when you can name the expected
+behavior and run a check for it. Use a stronger model when the cause is unclear or an error could slip
+through the checks. For example, a small parser fix with a failing test is a good everyday-model task.
+A migration that must preserve old data deserves a stronger owner and an independent review.
+
+The [shared rules](rules/AGENTS.md) tell agents to bring up model choice when it would materially help.
+A useful nudge sounds like “Sonnet is enough while this stays in the parser and the regression test
+covers it. I’d switch to Opus if the failure turns out to involve the caller’s state.” The same rule
+applies in [Antigravity CLI](https://antigravity.google/docs/rules/), Claude Code, Codex, and Yuke.
 
 ## Tools
 
 | Tool | Does |
 |---|---|
 | `agentfiles` | `install`, `check`, `sync` and `status`; the Makefile calls it |
-| `agent-usage` | Where Claude Code's tokens go, by day, project, model, subagent, context size or session, at API prices: `agent-usage --days 3 --by project,session` |
+| `ccusage` | Upstream usage reports with a local Yuke data adapter |
 | `playwright-cli` | Drives Brave through the Playwright extension, one background tab group per agent; the `browser` skill uses it |
+
+`ccusage daily --last 30 --by-agent --breakdown --json --timezone UTC` exports daily usage
+for native sources and direct Yuke model calls. The launcher runs a pinned upstream release
+and exposes direct Yuke usage as a named `yuke` store. Claude Code and Yuke's Claude Bridge
+share Claude transcript accounting. The launcher includes the bridge's usage archive when
+present so ccusage can deduplicate by request identity. Bridge history lost before archiving
+is unresolved. Usage-based dollar estimates use API rates. CodexBar is an optional macOS
+view for provider quotas and supported native history, with separate data collection.

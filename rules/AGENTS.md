@@ -18,6 +18,9 @@ every later call. Keep it lean, without cutting the work short.
 - Give a subagent reading-heavy side work that only needs to return a conclusion, or independent
   parts big enough to repay its startup; do small tasks yourself. Brief it fully: goal, files,
   checks, what is ruled out. Mechanical work with an exact brief can run on a cheaper model.
+- Use a lighter model for bounded, checkable work and a stronger one when the cause is unclear or
+  mistakes are hard to catch. When a different model would materially help, briefly explain why
+  and what would trigger a switch. Respect an explicit model choice and keep making progress.
 - One task per session: when the next request is unrelated, suggest a fresh session.
 - Lead with the result and keep replies short; don't restate what the user has already seen.
 

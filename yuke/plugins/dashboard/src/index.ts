@@ -38,6 +38,7 @@ declare module "yuke:plugins" {
 
 const HEAD: readonly DashboardItem[] = [
   { key: "r", label: "Resume a session", command: "sessions:open" },
+  { key: "m", label: "Choose a model", command: "models:pick" },
   { key: "m", label: "Choose a model", command: "chat:model" },
   { key: "t", label: "Themes", command: "themes:open" },
   { key: "l", label: "Sign in", command: "login:login" },

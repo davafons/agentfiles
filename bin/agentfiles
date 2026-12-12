@@ -32,7 +32,7 @@ PROFILES = {
 }
 # Folders install looks in for links into the repository that no part links any more.
 MANAGED = [".agents", ".agents/skills", ".claude", ".claude/skills", ".claude/agents", ".claude/commands",
-           ".codex", ".config/yuke", ".config/yuke/plugins", ".mcporter", "bin"]
+           ".codex", ".gemini", ".config/yuke", ".config/yuke/plugins", ".mcporter", "bin"]
 # Codex, Yuke and Grok read ~/.agents/skills; Claude Code reads only ~/.claude/skills.
 SKILL_DIRS = [".agents/skills", ".claude/skills"]
 FOLDER_PARENTS = {*SKILL_DIRS, ".config/yuke/plugins"}
@@ -62,7 +62,7 @@ def plan(parts):
     """The links of `parts`, as {path under home: source in the repository}."""
     links = {}
     if "rules" in parts:
-        for target in (".agents/AGENTS.md", ".claude/CLAUDE.md", ".codex/AGENTS.md"):
+        for target in (".agents/AGENTS.md", ".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/AGENTS.md"):
             links[target] = ROOT / "rules/AGENTS.md"
     if "skills" in parts:
         for skill in sorted(p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()):

@@ -23,7 +23,7 @@ Say which one you're in.
 
    | Project | Files |
    | --- | --- |
-   | wariwari (repos `~/workspace/wariwari*`) | `~/workspace/wariwari/seo/`: `content/voice.md`, `brand/README.md`, `brand/slop-patterns.txt`, `content/writer-brief.md`, keyword map `seo/keywords.csv` with `scripts/keyword_check.py` |
+   | wariwari (repos `~/workspace/wariwari*`) | `~/workspace/wariwari/seo/`: `content/voice.md`, `brand/README.md`, `brand/slop-patterns.txt`, `content/writer-brief.md`, keyword map `search/keywords.csv` with `scripts/keyword_check.py` |
 
 3. **No project files?** Write from the general guide, take facts only from the repo or from David, and offer to set the project up (section 6).
 

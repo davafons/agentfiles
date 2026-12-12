@@ -1,0 +1,10 @@
+{
+  "name": "models",
+  "description": "A searchable model picker with favorites, recent models, and number keys.",
+  "extensions": {
+    "sh.yuke": {
+      "entry": "./index.ts",
+      "uses": ["chat"]
+    }
+  }
+}

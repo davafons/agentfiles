@@ -1,9 +1,8 @@
 {
+  "syncClaudeAiSkills": false,
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
-  "disableClaudeAiConnectors": true,
-  "syncClaudeAiSkills": false,
   "attribution": {
     "commit": "",
     "pr": "",
@@ -11,8 +10,10 @@
   },
   "permissions": {
     "allow": [],
-    "defaultMode": "bypassPermissions"
+    "defaultMode": "bypassPermissions",
+    "denyInsteadOfPrompting": true
   },
+  "disableClaudeAiConnectors": true,
   "hooks": {
     "SessionStart": [
       {

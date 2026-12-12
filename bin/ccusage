@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Run upstream ccusage with local Yuke and Claude Bridge data sources."""
+
+import datetime
+import hashlib
+import itertools
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+VERSION = "20.1.3"
+
+
+def home_dir(env, fallback):
+    return Path(os.environ.get(env) or Path.home() / fallback)
+
+
+def claude_scan_dirs(archive):
+    configured = os.environ.get("CLAUDE_CONFIG_DIR")
+    roots = configured.split(",") if configured else [
+        str(home_dir("XDG_CONFIG_HOME", ".config") / "claude"), str(Path.home() / ".claude"),
+    ]
+    return ",".join(dict.fromkeys([*roots, str(archive)]))
+
+
+def export_yuke(root, output):
+    """Export token metadata in the format ccusage accepts for named stores."""
+    seen = set()
+    incomplete = 0
+    output.mkdir()
+    for path in sorted(root.glob("*/events.jsonl")):
+        exports = []
+        provider = model = ""
+        with path.open("rb") as source:
+            first = source.readline()
+            # Yuke forks copy the original log prefix verbatim.
+            prefix = hashlib.sha256(first).digest()
+            for line in itertools.chain((first,), source):
+                if b'"settings"' not in line and b'"usage"' not in line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except (UnicodeError, json.JSONDecodeError):
+                    continue
+                if event["kind"] == "settings":
+                    provider, model = event["model"]["provider"], event["model"]["model"]
+                    continue
+                answer = event.get("commit", {}).get("answer") or {}
+                usage = answer.get("usage")
+                if not usage or provider == "claude-bridge":
+                    continue
+                key = hashlib.sha256(prefix + line).hexdigest()
+                if key in seen:
+                    continue
+                seen.add(key)
+                counts = [usage.get(field) for field in ("input", "output", "cacheRead", "cacheWrite")]
+                if any(count is None for count in counts):
+                    incomplete += 1
+                    continue
+                input_tokens, output_tokens, read, written = counts
+                if read + written > input_tokens:
+                    incomplete += 1
+                    continue
+                model_id = (answer.get("origin") or {}).get("model", model)
+                stamp = datetime.datetime.fromtimestamp(event["at"] / 1000, datetime.timezone.utc)
+                stamp = stamp.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                exports.append({
+                    "type": "message", "id": key, "timestamp": stamp,
+                    "message": {"role": "assistant", "model": model_id, "usage": {
+                        "input": input_tokens - read - written, "output": output_tokens,
+                        "cacheRead": read, "cacheWrite": written, "totalTokens": input_tokens + output_tokens,
+                    }},
+                })
+        if exports:
+            header = {"type": "session", "id": path.parent.name, "timestamp": exports[0]["timestamp"]}
+            (output / f"{path.parent.name}.jsonl").write_text(
+                "".join(f"{json.dumps(entry)}\n" for entry in [header, *exports]))
+    return incomplete
+
+
+def read_config(args):
+    paths = [Path.cwd() / ".ccusage/ccusage.json",
+             home_dir("XDG_CONFIG_HOME", ".config") / "claude/ccusage.json",
+             Path.home() / ".claude/ccusage.json"]
+    for index, arg in enumerate(args):
+        if arg == "--config" and index + 1 < len(args):
+            return json.loads(Path(args[index + 1]).read_text()), args[:index] + args[index + 2:]
+        if arg.startswith("--config="):
+            return json.loads(Path(arg.split("=", 1)[1]).read_text()), args[:index] + args[index + 1:]
+    for path in paths:
+        if path.is_file():
+            return json.loads(path.read_text()), args
+    return {}, args
+
+
+def main(args):
+    if shutil.which("bunx"):
+        command = ["bunx", f"ccusage@{VERSION}"]
+    else:
+        command = ["npx", "--yes", f"ccusage@{VERSION}"]
+    env = {**os.environ, "CCUSAGE_TELEMETRY_DISABLED": "1"}
+    archive = home_dir("XDG_STATE_HOME", ".local/state") / "yuke-claude-bridge/usage"
+    if archive.is_dir():
+        env["CLAUDE_CONFIG_DIR"] = claude_scan_dirs(archive)
+    if not args or not any(arg in {"daily", "weekly", "monthly", "session"} for arg in args):
+        return subprocess.call([*command, *args], env=env)
+    if any(arg in {"--help", "-h"} for arg in args):
+        return subprocess.call([*command, *args], env=env)
+
+    root = home_dir("XDG_DATA_HOME", ".local/share") / (os.environ.get("YUKE_APPNAME") or "yuke") / "sessions"
+    with tempfile.TemporaryDirectory(prefix="ccusage-yuke-") as temp:
+        config, args = read_config(args)
+        exported = Path(temp) / "yuke"
+        incomplete = export_yuke(root, exported)
+        if incomplete:
+            print(f"ccusage: {incomplete} Yuke responses have incomplete token data and were omitted", file=sys.stderr)
+        stores = config.setdefault("pi", {}).setdefault("stores", [])
+        if any(store["name"] == "yuke" for store in stores):
+            raise ValueError("the ccusage named store 'yuke' is already configured")
+        stores.append({"name": "yuke", "path": str(exported)})
+        path = Path(temp) / "ccusage.json"
+        path.write_text(json.dumps(config))
+        return subprocess.call([*command, *args, "--config", str(path)], env=env)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(f"ccusage: {error}")

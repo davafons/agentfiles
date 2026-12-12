@@ -42,14 +42,14 @@ class Install(unittest.TestCase):
         for _ in range(2):
             self.assertEqual(self.install(), 0)
         rules = ROOT / "rules/AGENTS.md"
-        for path in (".agents/AGENTS.md", ".claude/CLAUDE.md", ".codex/AGENTS.md"):
+        for path in (".agents/AGENTS.md", ".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/AGENTS.md"):
             self.assertEqual(target(self.home / path), rules)
         for folder in agentfiles.SKILL_DIRS:
             self.assertEqual(target(self.home / folder / "write-copy"), ROOT / "skills/write-copy")
         self.assertEqual(target(self.home / ".config/yuke/plugins/shell"), ROOT / "yuke/plugins/shell")
         self.assertEqual(target(self.home / ".mcporter/mcporter.json"), ROOT / "mcp/mcporter.json")
         self.assertEqual(target(self.home / "bin/karakeep-mcp"), ROOT / "mcp/karakeep-mcp")
-        self.assertEqual(target(self.home / "bin/agent-usage"), ROOT / "bin/agent-usage")
+        self.assertEqual(target(self.home / "bin/ccusage"), ROOT / "bin/ccusage")
         self.assertFalse((self.home / "bin/KARAKEEP.md").exists())
         self.assertFalse((self.home / ".config/yuke/README.md").exists())
 
@@ -95,7 +95,8 @@ class Install(unittest.TestCase):
         self.install()
         self.install(["bin"])
         self.assertFalse((self.home / ".claude/CLAUDE.md").exists())
-        self.assertTrue((self.home / "bin/agent-usage").is_symlink())
+        self.assertFalse((self.home / ".gemini/AGENTS.md").is_symlink())
+        self.assertTrue((self.home / "bin/ccusage").is_symlink())
         self.assertFalse((self.home / "bin/karakeep-mcp").exists())
 
 
