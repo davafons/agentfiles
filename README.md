@@ -59,7 +59,7 @@ The `browser` skill and `playwright-cli` work only on a Mac.
 | `codex/config.toml` | not linked | The Codex settings this repository owns; `make doctor` compares them with `~/.codex/config.toml`, which Codex rewrites |
 | `yuke/` | `~/.config/yuke/` | Yuke's plugins, providers, system prompt and local plugins |
 | `mcp/` | `~/.mcporter/mcporter.json`, `~/bin/` | The MCP servers, the launchers that start them, and `mcp-credential`, which reads a launcher's credential |
-| `bin/` | `~/bin/` | `agentfiles`, `agent-usage` and `playwright-cli` |
+| `bin/` | `~/bin/` | `agentfiles`, `agent-usage`, `lc-wiki` and `playwright-cli` |
 | `tests/` | not linked | `make check` |
 
 The profile picks the folders a machine installs. The profiles are in `bin/agentfiles`:
@@ -95,6 +95,7 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | Skill | What it does | Loads when |
 |---|---|---|
 | `browser` | Drives David's Brave through `playwright-cli`, one background tab group per agent, and has the rules for web research | A task needs a real browser, or research that search alone can't settle |
+| `lc-wiki` | Reads, searches and updates LOST COORDS' Tailscale-only SilverBullet wiki (`wiki.lostcoords.com`) through `lc-wiki` | A task needs shared LOST COORDS brand kits, account registries, internal notes or reports |
 | `mcporter` | Lists the MCP servers below and how to call each through the `mcporter` CLI | A task needs monitoring, logs, bookmarks, analytics, Search Console or app-design screens |
 | `version-control` | The jj workflow: a task workspace off `main`, splitting changes into commits, rebasing, landing, pushing through bookmarks, recovering with the op log | Before history changes, landing, pushing or cleanup, and when asked to split changes |
 | `painted-art` | The recipe behind Shirabe's oil-painting hero: Codex image-generation prompts, chroma keying to transparency, CSS animation, the phone crop and AVIF/WebP export | Generated raster art for a web page: heroes, footers, illustrations, OG images |
