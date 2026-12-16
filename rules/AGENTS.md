@@ -30,6 +30,9 @@ every later call. Keep it lean, without cutting the work short.
   Git when a jj command fails.
 - Load the `version-control` skill before starting a task workspace, rewriting history, landing,
   pushing or cleaning up.
+- After landing, verify the intended changes are on the target branch. Remove the task's unused
+  worktrees or jj workspaces, their directories, and temporary branches or bookmarks. Keep
+  requested WIP and any work that still needs to land.
 - Write commit messages as Conventional Commits: a subject under 72 characters such as
   `fix(mcp): read the key file on Linux`, and a body of a few lines only when the why isn't
   obvious. Follow a repository's own convention where it has one.
