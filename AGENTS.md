@@ -10,7 +10,8 @@ you add, rename or remove a skill, server, plugin or setting.
   their reason; no capitals or "MUST" for emphasis.
 - A skill is `skills/<name>/SKILL.md`. Its description decides when it loads and is listed in
   every session, so say in one or two sentences what it is for and when to use it. One skill per
-  job: extend the skill that covers a topic rather than adding a second one.
+  job. Check the owning project's skills first and extend the existing skill in place.
+  Shared artwork workflows live in `lostcoords-design/.agents/skills/`.
 - Every MCP server goes in `mcp/mcporter.json`, with a launcher in `mcp/` when it needs a
   credential, and is reached through the `mcporter` skill. Don't register servers in a harness:
   their tool definitions would load into every session. A launcher reads its credential through
