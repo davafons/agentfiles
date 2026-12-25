@@ -108,6 +108,10 @@ In Japanese the warmth comes from ぜひ and 〜てみてください. ！ is op
 
 In Spanish the exclamation opens with ¡, and the close stays in tú: "¡Pruébala la próxima vez que toque dividir una cuenta!"
 
+**U16b. Match the user's energy in UI copy. [D]** A single exclamation mark can make a welcome, thank-you or earned reward feel friendly. Use it when it fits the app's voice and what the reader just did. Keep ordinary controls and recovery instructions calm. Approved reward line: "You got a stamp!"
+
+**U16c. Earned reward headings in sagyocafe end with an exclamation mark. [D]** Use one ! in English and one ！ in Japanese. Check every plural form and every slide of a reward modal. Approved examples: "You got a stamp!" and "You earned 2 new badges!"
+
 **U17. Descriptions: checklist, not a block of prose. [D]** One short intro (the feeling), then ✓ items, then a friendly closing line. A paragraph of one feature per sentence reads like a feature dump.
 
 **U18. Formatting.**
