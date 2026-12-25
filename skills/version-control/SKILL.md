@@ -1,6 +1,6 @@
 ---
 name: version-control
-description: "jj and Git workflow: start a task workspace off local main, describe, split the working copy into feature commits, squash, rebase, resolve conflicts, land on main, push through bookmarks, recover with the op log, and clean up workspaces. Use before changing history, landing, pushing or cleaning up in any repository, and when asked to split or organize changes into commits."
+description: "Manage jj and Git history, workspaces, and publishing. Use to rebase or split changes, consolidate work on a single main trunk, push approved changes, recover with the op log, or prune unused branches and worktrees."
 ---
 
 # Version control
@@ -87,6 +87,36 @@ run no checks, and don't push or set bookmarks.
    rest stays in the new `@`.
 3. Describe what remains: `jj describe -m "<type>(<scope>): <summary>"`.
 4. Show the stack: `jj log -r 'trunk()::@'`. Every changed file lands in exactly one commit.
+
+## Consolidate on main and prune unused work
+
+Use this section when asked to **consolidate on main**. Add **and push** when publication is intended.
+
+1. **Inventory.** Fetch the target and record its commit ID. Run `jj workspace list`,
+   `jj bookmark list --all-remotes` and `jj log -r 'mutable() | main | main@origin'` for the
+   usual `main` and `origin` setup. Use the repository's actual target and remote names.
+   Check every workspace's status and active sessions. Include unnamed changes and unbookmarked heads.
+2. **Choose what to keep.** Read patches and compare trees with the candidate trunk. Check for
+   work already published under another commit ID, missing prerequisites and intentionally deferred
+   work. Keep unique work from other tasks reachable. Record which revisions and workspaces can be
+   removed, including empty merge commits that a verified linear stack will replace.
+3. **Build the stack.** Leave an already-linear stack based on the remote tip in place.
+   Otherwise, rebase the selected local work above the current target. If the histories diverged,
+   use the fetched remote tip as the base for a fast-forward. Use an isolated workspace with
+   `jj duplicate -r '<selected stack>' -o <target>` when the original checkout needs to stay
+   usable during verification. Inspect conflicts and compare the final tree with the intended work.
+   Describe any unnamed change that belongs on the stack.
+4. **Land and verify.** Run the project's checks. Confirm `main` and the remote still point to
+   the recorded revisions, then advance local `main`. If the remote changed, fetch and recheck
+   the stack first. With explicit push approval, follow [Publish through bookmarks](#publish-through-bookmarks).
+   Verify the remote tip. If signing changed commit IDs, also verify the signed tree matches the
+   tested tree.
+5. **Clean up.** Recheck ownership and working-copy status before removing anything. Move an owned
+   checkout to an empty change on the landed tip when its work is incorporated. Abandon only
+   explicitly discarded work or changes verified to be redundant or empty. Preview the exact revset
+   before abandoning. Forget unused task workspaces from another workspace and remove their directories
+   after preserving local artifacts. Remove obsolete task bookmarks. Check the final heads, bookmarks,
+   workspace list and target tip.
 
 ## Publish through bookmarks
 

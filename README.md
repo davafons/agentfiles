@@ -101,7 +101,7 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | `retro` | Reviews a coding run and proposes evidence-backed changes to its checks, tooling or instructions | A user asks for a retro, or a build explicitly includes one |
 | `to-spec` | Turns agreed behavior and acceptance checks into a shared spec or Vostro parent issue | A user asks for a spec or a parent issue for a multi-ticket build |
 | `to-tickets` | Turns an agreed plan into verifiable tickets and records prerequisites in Vostro or the project's tracker | A user asks for a ticket breakdown or to publish it |
-| `version-control` | The jj workflow: a task workspace off `main`, splitting changes into commits, rebasing, landing, pushing through bookmarks, recovering with the op log | Before history changes, landing, pushing or cleanup, and when asked to split changes |
+| `version-control` | Starts task workspaces, organizes changes, consolidates them on main, pushes approved changes and cleans up stale work | History changes, landing, pushing and cleanup |
 | `write-copy` | Applies David's voice guide, checker and editorial review in English, Japanese and Spain Spanish | Writing or reviewing marketing and editorial copy, from store subtitles and search snippets to articles |
 | `write-microcopy` | Checks UI wording against what the product does and uses the same voice guide | Building or reviewing screens, forms, dialogs, errors and other in-product guidance |
 
