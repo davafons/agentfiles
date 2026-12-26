@@ -98,6 +98,7 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | `grill-with-docs` | Stress-tests a design in rounds and records agreed terms and architectural decisions | A user asks to be grilled on a plan |
 | `implement-spec` | Works a spec's ticket dependencies and verifies the integrated result | A user asks to carry out a whole approved spec |
 | `mcporter` | Lists the MCP servers below and how to call each through the `mcporter` CLI | A task needs monitoring, logs, bookmarks, analytics, Search Console or app-design screens |
+| `retro` | Reviews a coding run and proposes evidence-backed changes to its checks, tooling or instructions | A user asks for a retro, or a build explicitly includes one |
 | `to-spec` | Turns agreed behavior and acceptance checks into a shared spec or Vostro parent issue | A user asks for a spec or a parent issue for a multi-ticket build |
 | `to-tickets` | Turns an agreed plan into verifiable tickets and records prerequisites in Vostro or the project's tracker | A user asks for a ticket breakdown or to publish it |
 | `version-control` | The jj workflow: a task workspace off `main`, splitting changes into commits, rebasing, landing, pushing through bookmarks, recovering with the op log | Before history changes, landing, pushing or cleanup, and when asked to split changes |
@@ -116,6 +117,16 @@ Other tools install their own skills next to these, and `make install` leaves th
 clone in `~/.agents/skills`).
 
 To add a skill, make `skills/<name>/SKILL.md` and run `make install`.
+
+### Example workflow
+
+Suppose Ezu's CI needs to distinguish a changed screen from a broken mapping run.
+
+1. `grill-with-docs` settles what CI should report in each case and who can approve a new baseline.
+2. `to-spec` records the expected exit codes on a Vostro parent. A clean fixture returns `0`, a deliberate UI change returns `1`, and a broken flow returns `2` while preserving the last map.
+3. `to-tickets` stages two children. The first classifies the checker result. The second uses that classification to choose the right artifact and message in CI.
+4. `implement-spec` verifies the first child before starting the second, then runs all three scenarios through the integrated change.
+5. `retro` uses the run evidence to propose a fix if the worker repeated a mistake. For example, a regression check could catch a runner that treats exit `2` as screen drift.
 
 ## MCP servers
 
