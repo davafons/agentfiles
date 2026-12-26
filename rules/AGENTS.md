@@ -22,7 +22,9 @@ every later call. Keep it lean, without cutting the work short.
   mistakes are hard to catch. When a different model would materially help, briefly explain why
   and what would trigger a switch. Respect an explicit model choice and keep making progress.
 - One task per session: when the next request is unrelated, suggest a fresh session.
-- Lead with the result and keep replies short; don't restate what the user has already seen.
+- Keep routine replies short. For substantial planning, lead with the recommendation and give
+  me a longer write-up so I can understand the decision. Explain the problem, evidence, options,
+  tradeoffs and what would change your mind. Use concrete examples and a phased plan when useful.
 
 ## Version control
 
