@@ -15,7 +15,7 @@
           "id": "opus",
           "upstreamId": "opus",
           "limits": {
-            "contextWindow": 1000000,
+            "contextWindow": 444445,
             "maxOutputTokens": 128000
           },
           "cost": [
@@ -39,7 +39,7 @@
           "id": "sonnet",
           "upstreamId": "sonnet",
           "limits": {
-            "contextWindow": 1000000,
+            "contextWindow": 444445,
             "maxOutputTokens": 128000
           },
           "cost": [
@@ -79,7 +79,7 @@
           "id": "fable",
           "upstreamId": "fable",
           "limits": {
-            "contextWindow": 1000000,
+            "contextWindow": 444445,
             "maxOutputTokens": 128000
           },
           "cost": [
@@ -126,7 +126,7 @@
           "id": "gpt-6.2-sol",
           "name": "GPT-6.2 Sol",
           "limits": {
-            "contextWindow": 500000
+            "contextWindow": 444445
           },
           "reasoningLevels": [
             "low",

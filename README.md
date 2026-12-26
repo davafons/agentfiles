@@ -188,9 +188,10 @@ search. `/models` also opens this picker. Use `/model-default` to set the defaul
 with the built-in picker.
 
 [`yuke/providers.json`](yuke/providers.json) has two providers: `claude-bridge` (Opus, Sonnet,
-Haiku and Fable through the Claude Bridge app on `127.0.0.1:4123`) and `openai-codex`. Yuke
-compacts at 400k tokens (`bundled.compaction.maxContextTokens`): the bridge models have a 1M
-window, and each call reads the whole context again.
+Haiku and Fable through the Claude Bridge app on `127.0.0.1:4123`) and `openai-codex`. The models whose native
+windows exceed 444,445 tokens use `limits.contextWindow` to set that budget in Yuke. Bundled
+compaction reserves 10% of that window and summarizes just above 400,000 tokens. This keeps
+long sessions from reading the full native window on each call.
 
 [`yuke/SYSTEM.md`](yuke/SYSTEM.md) assigns work by scope, how easily it can be verified, and
 the consequences of an error. The starting policy keeps one owner, delegates substantial
