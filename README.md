@@ -96,7 +96,9 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 |---|---|---|
 | `browser` | Drives David's Brave through `playwright-cli`, one background tab group per agent, and has the rules for web research | A task needs a real browser, or research that search alone can't settle |
 | `grill-with-docs` | Stress-tests a design in rounds and records agreed terms and architectural decisions | A user asks to be grilled on a plan |
+| `implement-spec` | Works a spec's ticket dependencies and verifies the integrated result | A user asks to carry out a whole approved spec |
 | `mcporter` | Lists the MCP servers below and how to call each through the `mcporter` CLI | A task needs monitoring, logs, bookmarks, analytics, Search Console or app-design screens |
+| `to-spec` | Turns agreed behavior and acceptance checks into a shared spec or Vostro parent issue | A user asks for a spec or a parent issue for a multi-ticket build |
 | `to-tickets` | Turns an agreed plan into verifiable tickets and records prerequisites in Vostro or the project's tracker | A user asks for a ticket breakdown or to publish it |
 | `version-control` | The jj workflow: a task workspace off `main`, splitting changes into commits, rebasing, landing, pushing through bookmarks, recovering with the op log | Before history changes, landing, pushing or cleanup, and when asked to split changes |
 | `painted-art` | The recipe behind Shirabe's oil-painting hero: Codex image-generation prompts, chroma keying to transparency, CSS animation, the phone crop and AVIF/WebP export | Generated raster art for a web page: heroes, footers, illustrations, OG images |
