@@ -45,7 +45,8 @@ class Install(unittest.TestCase):
         for path in (".agents/AGENTS.md", ".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/AGENTS.md"):
             self.assertEqual(target(self.home / path), rules)
         for folder in agentfiles.SKILL_DIRS:
-            self.assertEqual(target(self.home / folder / "write-copy"), ROOT / "skills/write-copy")
+            for skill in ("write-copy", "write-microcopy"):
+                self.assertEqual(target(self.home / folder / skill), ROOT / "skills" / skill)
         self.assertEqual(target(self.home / ".config/yuke/plugins/shell"), ROOT / "yuke/plugins/shell")
         self.assertEqual(target(self.home / ".mcporter/mcporter.json"), ROOT / "mcp/mcporter.json")
         self.assertEqual(target(self.home / "bin/karakeep-mcp"), ROOT / "mcp/karakeep-mcp")

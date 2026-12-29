@@ -98,7 +98,11 @@ Each skill loads when the task matches its description, or with `/name` in Claud
 | `mcporter` | Lists the MCP servers below and how to call each through the `mcporter` CLI | A task needs monitoring, logs, bookmarks, analytics, Search Console or app-design screens |
 | `version-control` | The jj workflow: a task workspace off `main`, splitting changes into commits, rebasing, landing, pushing through bookmarks, recovering with the op log | Before history changes, landing, pushing or cleanup, and when asked to split changes |
 | `painted-art` | The recipe behind Shirabe's oil-painting hero: Codex image-generation prompts, chroma keying to transparency, CSS animation, the phone crop and AVIF/WebP export | Generated raster art for a web page: heroes, footers, illustrations, OG images |
-| `write-copy` | David's voice guide, a checker for AI tells, and the review process, in English, Japanese and Spain Spanish | Writing or reviewing marketing and editorial copy |
+| `write-copy` | Applies David's voice guide, checker and editorial review in English, Japanese and Spain Spanish | Writing or reviewing marketing and editorial copy, from store subtitles and search snippets to articles |
+| `write-microcopy` | Checks UI wording against what the product does and uses the same voice guide | Building or reviewing screens, forms, dialogs, errors and other in-product guidance |
+
+Choose by purpose, even within a single screen. On a pricing page, use `write-copy` for the
+plan benefits and `write-microcopy` for the checkout button and the line explaining when billing starts.
 
 `make sync` installs the skill the `wariwari` CLI ships into `~/.agents/skills`.
 
