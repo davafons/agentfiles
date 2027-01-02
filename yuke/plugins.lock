@@ -56,7 +56,7 @@
     {
       "git": "https://github.com/xyaman/dotfiles",
       "folder": "yuke/.config/yuke/plugins/handoff",
-      "commit": "7fbda382ce748e1cd76080b1e9e20a91fddb8726"
+      "commit": "eea9a71dcf624c48ce28413343c25082f136b4a6"
     },
     {
       "git": "https://github.com/davafons/xyaman-dotfiles",
